@@ -14,6 +14,8 @@ import { VisitasModule } from './visitas/visitas.module.js';
 import { ContratosModule } from './contratos/contratos.module.js';
 import { PagosModule } from './pagos/pagos.module.js';
 import { GarantiasModule } from './garantias/garantias.module.js';
+import { ConsultasModule } from './consultas/consultas.module.js';
+import { PanelModule } from './panel/panel.module.js';
 import { SeedModule } from './seed/seed.module.js';
 
 @Module({
@@ -34,6 +36,8 @@ import { SeedModule } from './seed/seed.module.js';
     ContratosModule,
     PagosModule,
     GarantiasModule,
+    ConsultasModule,
+    PanelModule,
     SeedModule,
   ],
 })

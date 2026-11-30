@@ -226,6 +226,7 @@ export class SeedService {
   private async crearPagos(contratos: Contrato[]): Promise<void> {
     const repo = this.dataSource.getRepository(Pago);
     const periodoActual = `${HOY.getFullYear()}-${dos(HOY.getMonth() + 1)}`;
+    const fechaHoy = `${HOY.getFullYear()}-${dos(HOY.getMonth() + 1)}-${dos(HOY.getDate())}`;
     const pagos: Pago[] = [];
     let secuencia = 0;
 
@@ -236,15 +237,23 @@ export class SeedService {
       const periodos =
         contrato.estado === EstadoContrato.ACTIVO ? todos.filter((p) => p <= periodoActual) : todos;
 
+      // Uno de cada cuatro contratos arrastra cuotas impagas.
+      const moroso = contrato.id % 4 === 0;
+
       periodos.forEach((periodo, indice) => {
         secuencia += 1;
         const fechaVencimiento = diaValido(periodo, contrato.diaVencimiento);
-        const vencido = periodo < periodoActual;
+        // Exigible cuando su día de vencimiento ya pasó, no cuando pasó el mes:
+        // así el mes en curso también muestra cobranza y no aparece en 0 %.
+        const exigible = fechaVencimiento < fechaHoy;
 
+        // La mora se concentra en unos pocos contratos, como ocurre en la
+        // realidad, en vez de repartir cuotas impagas por toda la cartera.
         let estado = EstadoPago.PAGADO;
-        if (!vencido) estado = EstadoPago.PENDIENTE;
-        else if (secuencia % 11 === 0) estado = EstadoPago.VENCIDO;
-        else if (secuencia % 7 === 0) estado = EstadoPago.PARCIAL;
+        if (!exigible) estado = EstadoPago.PENDIENTE;
+        else if (!moroso) estado = EstadoPago.PAGADO;
+        else if (indice % 3 === 0) estado = EstadoPago.VENCIDO;
+        else if (indice % 3 === 1) estado = EstadoPago.PARCIAL;
 
         const abono =
           estado === EstadoPago.PAGADO ? contrato.canonMensual
