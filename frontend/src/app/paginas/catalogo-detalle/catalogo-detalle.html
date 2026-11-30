@@ -1,0 +1,86 @@
+@if (inmueble; as i) {
+  <a class="btn-brutal btn-chico" routerLink="/catalogo">← Volver al catálogo</a>
+
+  <div class="detalle-grilla">
+    <section class="panel-brutal columna-galeria">
+      <img class="foto-principal" [src]="imagenActiva" [alt]="i.tipo" (error)="onImagenError($event)" />
+      @if (i.galeria.length > 1) {
+        <div class="miniaturas">
+          @for (url of i.galeria; track url) {
+            <img [src]="url" [class.activa]="url === imagenActiva" (click)="seleccionarImagen(url)" (error)="onImagenError($event)" alt="Miniatura" />
+          }
+        </div>
+      }
+    </section>
+
+    <section class="panel-brutal columna-info">
+      <span class="sello" [class]="'sello-' + i.disponibilidad.toLowerCase()">{{ i.disponibilidad }}</span>
+      <h2 class="titulo-detalle">{{ i.tipo }} en {{ i.zona }}</h2>
+      <p class="ubicacion-detalle">{{ i.direccion }} · {{ i.ciudad }}, {{ i.canton }}</p>
+      <p class="referencia-detalle">Referencia {{ i.id }} · {{ i.superficieM2 }} m²</p>
+
+      <div class="precios">
+        @if (i.ofreceVenta()) { <span class="precio-grande">$ {{ i.precioVenta?.toLocaleString() }}</span><span class="precio-sub">venta</span> }
+        @if (i.ofreceAlquiler()) { <span class="precio-grande">$ {{ i.precioAlquiler?.toLocaleString() }}</span><span class="precio-sub">alquiler / mes</span> }
+      </div>
+
+      <p class="descripcion">{{ i.descripcion }}</p>
+
+      <h3 class="subtitulo-seccion">Características</h3>
+      <ul class="lista-caracteristicas">
+        @switch (i.caracteristicas.categoria) {
+          @case ('villa') {
+            <li>{{ i.caracteristicas.habitaciones }} habitaciones · {{ i.caracteristicas.banos }} baños · {{ i.caracteristicas.cocinas }} cocina(s)</li>
+            <li>Parcela de {{ i.caracteristicas.parcelaM2 }} m², urbanización {{ i.caracteristicas.urbanizacion }}</li>
+            <li>Equipamiento: {{ i.caracteristicas.equipamiento.join(', ') }}</li>
+          }
+          @case ('local') {
+            <li>{{ i.caracteristicas.numeroAccesos }} acceso(s)</li>
+            <li>Condición: {{ i.caracteristicas.acondicionamiento }}</li>
+          }
+          @default {
+            <li>{{ i.caracteristicas.habitaciones }} habitaciones · {{ i.caracteristicas.banos }} baños</li>
+          }
+        }
+      </ul>
+
+      <h3 class="subtitulo-seccion">Propietario y oficinas</h3>
+      @if (propietario(); as p) {
+        <p class="linea-dato">👤 {{ p.nombres }} {{ p.apellidos }} · {{ p.telefono }}</p>
+      }
+      @if (oficinaResponsable(); as of) {
+        <p class="linea-dato">🏢 Oficina responsable: {{ of.nombre }}</p>
+      }
+      @if (oficinaLlaves(); as ll) {
+        <p class="linea-dato">🔑 Llaves en: {{ ll.nombre }}</p>
+      } @else {
+        <p class="linea-dato">🔑 Llaves: sin custodia asignada</p>
+      }
+    </section>
+  </div>
+
+  <section class="panel-brutal bloque-visitas">
+    <h3 class="subtitulo-seccion">Historial de visitas de este inmueble</h3>
+    @if (visitas().length) {
+      <table>
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Estado</th><th>Comentario</th></tr></thead>
+        <tbody>
+          @for (v of visitas(); track v.id) {
+            <tr>
+              <td>{{ v.fecha }}</td><td>{{ v.hora }}</td><td>{{ nombreCliente(v.idCliente) }}</td>
+              <td><span class="sello sello-reservado">{{ v.estado }}</span></td>
+              <td>{{ v.comentario || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="sin-visitas">Aún no se han registrado visitas para este inmueble.</p>
+    }
+  </section>
+} @else {
+  <div class="panel-brutal sin-resultados">
+    <p>No se encontró ningún inmueble con esa referencia.</p>
+    <a class="btn-brutal btn-lima" routerLink="/catalogo">Volver al catálogo</a>
+  </div>
+}

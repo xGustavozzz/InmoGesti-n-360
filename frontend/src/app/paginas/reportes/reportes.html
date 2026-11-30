@@ -1,0 +1,124 @@
+<h2 class="titulo-pagina no-imprimir">Reportes</h2>
+<p class="subtitulo-pagina no-imprimir">Ficha imprimible por inmueble y resumen filtrable del catálogo completo.</p>
+
+<section class="panel-brutal bloque-reporte ocultar-en-resumen">
+  <div class="encabezado-reporte no-imprimir">
+    <h3>Ficha de inmueble</h3>
+    <div class="controles">
+      <select [(ngModel)]="idSeleccionado">
+        <option value="">Seleccione un inmueble…</option>
+        @for (i of inmuebles(); track i.id) { <option [value]="i.id">{{ i.id }} · {{ i.tipo }} en {{ i.zona }}, {{ i.ciudad }}</option> }
+      </select>
+      <button class="btn-brutal btn-lima" [disabled]="!inmuebleFicha()" (click)="imprimirFicha()">🖨 Imprimir ficha</button>
+    </div>
+  </div>
+
+  @if (inmuebleFicha(); as i) {
+    <article class="ficha">
+      <header class="ficha-cabecera">
+        <h2>{{ i.tipo }} · {{ i.id }}</h2>
+        <span class="sello" [class]="'sello-' + i.disponibilidad.toLowerCase()">{{ i.disponibilidad }}</span>
+      </header>
+      <p class="ficha-ubicacion">{{ i.direccion }} · {{ i.zona }}, {{ i.ciudad }}, {{ i.canton }}</p>
+
+      <div class="ficha-grilla">
+        <div>
+          <h4>Datos generales</h4>
+          <p>Superficie: {{ i.superficieM2 }} m²</p>
+          <p>Modalidad: {{ i.modalidad }}</p>
+          @if (i.ofreceVenta()) { <p>Precio de venta: $ {{ i.precioVenta?.toLocaleString() }}</p> }
+          @if (i.ofreceAlquiler()) { <p>Precio de alquiler: $ {{ i.precioAlquiler?.toLocaleString() }}/mes</p> }
+          <p>{{ i.descripcion }}</p>
+        </div>
+
+        <div>
+          <h4>Propietario y oficinas</h4>
+          @if (propietario(i); as p) { <p>{{ p.nombres }} {{ p.apellidos }} · {{ p.telefono }}</p> }
+          @if (oficinaResponsable(i); as of) { <p>Oficina responsable: {{ of.nombre }}</p> }
+          @if (oficinaLlaves(i); as ll) { <p>Llaves en: {{ ll.nombre }}</p> } @else { <p>Llaves: sin custodia asignada</p> }
+        </div>
+
+        <div>
+          <h4>Características</h4>
+          @switch (i.caracteristicas.categoria) {
+            @case ('villa') {
+              <p>{{ i.caracteristicas.habitaciones }} hab. · {{ i.caracteristicas.banos }} baños · {{ i.caracteristicas.cocinas }} cocina(s)</p>
+              <p>Parcela {{ i.caracteristicas.parcelaM2 }} m², urb. {{ i.caracteristicas.urbanizacion }}</p>
+              <p>Equipamiento: {{ i.caracteristicas.equipamiento.join(', ') }}</p>
+            }
+            @case ('local') {
+              <p>{{ i.caracteristicas.numeroAccesos }} acceso(s)</p>
+              <p>Condición: {{ i.caracteristicas.acondicionamiento }}</p>
+            }
+            @default {
+              <p>{{ i.caracteristicas.habitaciones }} hab. · {{ i.caracteristicas.banos }} baños</p>
+            }
+          }
+        </div>
+
+        <div>
+          <h4>Imágenes ({{ i.galeria.length }})</h4>
+          <div class="miniaturas-ficha">
+            @for (url of i.galeria; track url) { <img [src]="url" alt="Foto del inmueble" /> }
+          </div>
+        </div>
+      </div>
+
+      <h4>Visitas registradas</h4>
+      @if (visitasDe(i).length) {
+        <table class="tabla-ficha">
+          <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Estado</th><th>Comentario</th></tr></thead>
+          <tbody>
+            @for (v of visitasDe(i); track v.id) {
+              <tr><td>{{ v.fecha }}</td><td>{{ v.hora }}</td><td>{{ nombreCliente(v.idCliente) }}</td><td>{{ v.estado }}</td><td>{{ v.comentario || '—' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p>Sin visitas registradas.</p>
+      }
+    </article>
+  } @else {
+    <p class="aviso-vacio no-imprimir">Selecciona un inmueble para generar su ficha.</p>
+  }
+</section>
+
+<section class="panel-brutal bloque-reporte ocultar-en-ficha">
+  <div class="encabezado-reporte no-imprimir">
+    <h3>Resumen filtrable de inmuebles</h3>
+    <button class="btn-brutal btn-lima" (click)="imprimirResumen()">🖨 Imprimir resumen</button>
+  </div>
+
+  <div class="controles no-imprimir fila-filtros-resumen">
+    <select [(ngModel)]="filtroCiudad">
+      <option value="">Ciudad (todas)</option>
+      @for (c of ciudades(); track c) { <option [value]="c">{{ c }}</option> }
+    </select>
+    <select [(ngModel)]="filtroTipo">
+      <option value="">Tipo (todos)</option>
+      @for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }
+    </select>
+    <select [(ngModel)]="filtroDisponibilidad">
+      <option value="">Disponibilidad (todas)</option>
+      @for (d of disponibilidades; track d) { <option [value]="d">{{ d }}</option> }
+    </select>
+    <button class="btn-brutal" type="button" (click)="limpiarFiltrosResumen()">✕ Limpiar</button>
+  </div>
+
+  <table class="tabla-resumen">
+    <thead><tr><th>Ref.</th><th>Tipo</th><th>Ciudad</th><th>m²</th><th>Modalidad</th><th>Precio</th><th>Disponibilidad</th></tr></thead>
+    <tbody>
+      @for (i of resumenFiltrado(); track i.id) {
+        <tr>
+          <td>{{ i.id }}</td><td>{{ i.tipo }}</td><td>{{ i.ciudad }}</td><td>{{ i.superficieM2 }}</td><td>{{ i.modalidad }}</td>
+          <td>
+            @if (i.ofreceVenta()) { $ {{ i.precioVenta?.toLocaleString() }} }
+            @if (i.ofreceVenta() && i.ofreceAlquiler()) { / }
+            @if (i.ofreceAlquiler()) { $ {{ i.precioAlquiler?.toLocaleString() }}/mes }
+          </td>
+          <td>{{ i.disponibilidad }}</td>
+        </tr>
+      } @empty { <tr><td colspan="7">Sin inmuebles para los filtros seleccionados.</td></tr> }
+    </tbody>
+  </table>
+</section>

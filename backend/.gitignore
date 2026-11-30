@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+
+# Nunca versionar credenciales (se entrega .env.example como plantilla)
+.env
+.env.local
+
+# Archivos subidos por el backend
+uploads/
+
+*.log
+.DS_Store

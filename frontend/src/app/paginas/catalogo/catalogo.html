@@ -1,0 +1,99 @@
+<h2 class="titulo-pagina">Catálogo</h2>
+<p class="subtitulo-pagina">Consulta combinable de inmuebles disponibles en todas las oficinas.</p>
+
+<section class="panel-brutal panel-filtros">
+  <div class="fila-filtros">
+    <input class="campo-texto" type="text" placeholder="Buscar por referencia, zona, descripción…"
+           [(ngModel)]="filtros.texto" (ngModelChange)="alCambiarFiltro()" />
+
+    <select [(ngModel)]="filtros.ciudad" (ngModelChange)="alCambiarFiltro()">
+      <option value="">Ciudad (todas)</option>
+      @for (c of ciudades(); track c) { <option [value]="c">{{ c }}</option> }
+    </select>
+
+    <select [(ngModel)]="filtros.tipo" (ngModelChange)="alCambiarFiltro()">
+      <option value="">Tipo (todos)</option>
+      @for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }
+    </select>
+
+    <select [(ngModel)]="filtros.modalidad" (ngModelChange)="alCambiarFiltro()">
+      <option value="">Modalidad (todas)</option>
+      @for (m of modalidades; track m) { <option [value]="m">{{ m }}</option> }
+    </select>
+
+    <select [(ngModel)]="filtros.disponibilidad" (ngModelChange)="alCambiarFiltro()">
+      <option value="">Disponibilidad (todas)</option>
+      @for (d of disponibilidades; track d) { <option [value]="d">{{ d }}</option> }
+    </select>
+  </div>
+
+  <div class="fila-filtros">
+    <input type="number" min="0" placeholder="Precio mín." [(ngModel)]="filtros.precioMin" (ngModelChange)="alCambiarFiltro()" />
+    <input type="number" min="0" placeholder="Precio máx." [(ngModel)]="filtros.precioMax" (ngModelChange)="alCambiarFiltro()" />
+    <input type="number" min="0" placeholder="Superficie mín. (m²)" [(ngModel)]="filtros.superficieMin" (ngModelChange)="alCambiarFiltro()" />
+
+    <select [(ngModel)]="orden" (ngModelChange)="alCambiarFiltro()">
+      <option value="">Ordenar por…</option>
+      <option value="precioAsc">Precio: menor a mayor</option>
+      <option value="precioDesc">Precio: mayor a menor</option>
+      <option value="superficieAsc">Superficie: menor a mayor</option>
+      <option value="superficieDesc">Superficie: mayor a menor</option>
+    </select>
+
+    <button class="btn-brutal" type="button" (click)="limpiarFiltros()">✕ Limpiar filtros</button>
+  </div>
+</section>
+
+<div class="barra-resultados">
+  <p class="conteo">{{ resultados().length }} inmueble(s) encontrado(s)</p>
+  <div class="toggle-vista">
+    <button class="btn-brutal btn-chico" [class.btn-lima]="vista === 'tarjetas'" (click)="vista = 'tarjetas'">Tarjetas</button>
+    <button class="btn-brutal btn-chico" [class.btn-lima]="vista === 'tabla'" (click)="vista = 'tabla'">Tabla</button>
+  </div>
+</div>
+
+@if (resultados().length === 0) {
+  <div class="panel-brutal sin-resultados">
+    <p>No se encontraron inmuebles con esos criterios. Prueba ajustando los filtros.</p>
+  </div>
+} @else {
+  @if (vista === 'tarjetas') {
+    <div class="grilla-tarjetas">
+      @for (i of paginados(); track i.id) {
+        <app-tarjeta-inmueble [inmueble]="i" />
+      }
+    </div>
+  } @else {
+    <div class="panel-brutal tabla-wrap">
+      <table>
+        <thead><tr><th>Ref.</th><th>Tipo</th><th>Ciudad / zona</th><th>m²</th><th>Modalidad</th><th>Precio</th><th>Disponibilidad</th><th></th></tr></thead>
+        <tbody>
+          @for (i of paginados(); track i.id) {
+            <tr>
+              <td>{{ i.id }}</td>
+              <td>{{ i.tipo }}</td>
+              <td>{{ i.zona }}, {{ i.ciudad }}</td>
+              <td>{{ i.superficieM2 }}</td>
+              <td>{{ i.modalidad }}</td>
+              <td>
+                @if (i.ofreceVenta()) { $ {{ i.precioVenta?.toLocaleString() }} }
+                @if (i.ofreceVenta() && i.ofreceAlquiler()) { · }
+                @if (i.ofreceAlquiler()) { $ {{ i.precioAlquiler?.toLocaleString() }}/mes }
+              </td>
+              <td><span class="sello" [class]="'sello-' + i.disponibilidad.toLowerCase()">{{ i.disponibilidad }}</span></td>
+              <td><a class="btn-brutal btn-chico" [routerLink]="['/catalogo', i.id]">Ver</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (totalPaginas() > 1) {
+    <div class="paginacion">
+      <button class="btn-brutal btn-chico" [disabled]="paginaActual === 1" (click)="irPagina(paginaActual - 1)">← Anterior</button>
+      <span class="pagina-info">Página {{ paginaActual }} de {{ totalPaginas() }}</span>
+      <button class="btn-brutal btn-chico" [disabled]="paginaActual === totalPaginas()" (click)="irPagina(paginaActual + 1)">Siguiente →</button>
+    </div>
+  }
+}

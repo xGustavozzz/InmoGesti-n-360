@@ -1,0 +1,21 @@
+<header class="cabecera">
+  <div class="marca">
+    <span class="sello-360">360°</span>
+    <div>
+      <h1>InmoGestión</h1>
+      <p class="eslogan">Plataforma de administración inmobiliaria</p>
+    </div>
+  </div>
+
+  <nav class="nav-principal">
+    <a routerLink="/dashboard" routerLinkActive="activo">Dashboard</a>
+    <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
+    <a routerLink="/mantenimiento" routerLinkActive="activo">Mantenimiento</a>
+    <a routerLink="/visitas" routerLinkActive="activo">Visitas</a>
+    <a routerLink="/reportes" routerLinkActive="activo">Reportes</a>
+  </nav>
+</header>
+
+<main class="contenido">
+  <router-outlet />
+</main>

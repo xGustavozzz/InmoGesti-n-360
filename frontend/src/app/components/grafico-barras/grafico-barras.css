@@ -1,0 +1,36 @@
+.grafico { padding: 20px; height: 100%; }
+.grafico-titulo { font-size: 16px; margin-bottom: 16px; }
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 170px;
+  border-bottom: 3px solid var(--tinta);
+}
+.columna {
+  flex: 1 1 0;
+  min-width: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+}
+.valor { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 15px; }
+.barra { width: 100%; border: 3px solid var(--tinta); border-bottom: 0; min-height: 3px; }
+
+.etiquetas { display: flex; gap: 12px; margin-top: 8px; }
+.etiqueta {
+  flex: 1 1 0;
+  min-width: 28px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--concreto-700);
+  overflow-wrap: break-word;
+}
+
+.sin-datos { color: var(--concreto-500); font-size: 13px; }

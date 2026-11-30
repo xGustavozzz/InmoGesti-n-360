@@ -1,0 +1,47 @@
+@if (isOpen) {
+<div class="fondo-modal" role="presentation">
+  <div class="panel-brutal modal-formulario" role="dialog" aria-modal="true">
+    <h2 class="titulo-modal">{{ seleccionado ? 'Modificar propietario' : 'Nuevo propietario' }}</h2>
+    <div class="scroll-formulario">
+      <form #f="ngForm" (ngSubmit)="onSubmit()">
+        <div class="grilla-2">
+          <div class="campo">
+            <label for="id">Identificador</label>
+            @if (seleccionado) {
+              <input id="id" name="id" [value]="oc.id" disabled />
+            } @else {
+              <input id="id" name="id" [(ngModel)]="oc.id" required placeholder="PR-06" />
+            }
+          </div>
+          <div class="campo">
+            <label for="identificacion">Cédula / identificación</label>
+            <input id="identificacion" name="identificacion" [(ngModel)]="oc.identificacion" required minlength="10" maxlength="13" />
+          </div>
+          <div class="campo">
+            <label for="nombres">Nombres</label>
+            <input id="nombres" name="nombres" [(ngModel)]="oc.nombres" required />
+          </div>
+          <div class="campo">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" name="apellidos" [(ngModel)]="oc.apellidos" required />
+          </div>
+          <div class="campo">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" name="telefono" [(ngModel)]="oc.telefono" required />
+          </div>
+          <div class="campo">
+            <label for="email">Correo electrónico</label>
+            <input id="email" name="email" type="email" [(ngModel)]="oc.email" />
+          </div>
+        </div>
+
+        @if (error) { <p class="mensaje-error">{{ error }}</p> }
+        <div class="acciones-formulario">
+          <button class="btn-brutal btn-lima" type="submit" [disabled]="f.invalid">{{ seleccionado ? 'Actualizar' : 'Guardar' }}</button>
+          <button class="btn-brutal" type="button" (click)="close.emit()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+}

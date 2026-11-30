@@ -1,0 +1,144 @@
+@if (isOpen) {
+<div class="fondo-modal" role="presentation">
+  <div class="panel-brutal modal-formulario" role="dialog" aria-modal="true">
+    <h2 class="titulo-modal">{{ seleccionado ? 'Modificar inmueble' : 'Nuevo inmueble' }}</h2>
+    <div class="scroll-formulario">
+      <form #f="ngForm" (ngSubmit)="onSubmit()">
+        <div class="grilla-2">
+          <div class="campo">
+            <label for="id">Referencia</label>
+            @if (seleccionado) {
+              <input id="id" name="id" [value]="oc.id" disabled />
+            } @else {
+              <input id="id" name="id" [(ngModel)]="oc.id" required placeholder="INM-016" />
+            }
+          </div>
+          <div class="campo">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" [(ngModel)]="oc.tipo" required>
+              @for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="direccion">Dirección</label>
+            <input id="direccion" name="direccion" [(ngModel)]="oc.direccion" required />
+          </div>
+          <div class="campo">
+            <label for="superficie">Superficie (m²)</label>
+            <input id="superficie" name="superficie" type="number" min="1" [(ngModel)]="oc.superficieM2" required />
+          </div>
+
+          <div class="campo">
+            <label for="ciudad">Ciudad</label>
+            <input id="ciudad" name="ciudad" [(ngModel)]="oc.ciudad" required />
+          </div>
+          <div class="campo">
+            <label for="canton">Cantón</label>
+            <input id="canton" name="canton" [(ngModel)]="oc.canton" required />
+          </div>
+
+          <div class="campo">
+            <label for="zona">Zona / sector</label>
+            <input id="zona" name="zona" [(ngModel)]="oc.zona" required />
+          </div>
+          <div class="campo">
+            <label for="disponibilidad">Disponibilidad</label>
+            <select id="disponibilidad" name="disponibilidad" [(ngModel)]="oc.disponibilidad" required>
+              @for (d of disponibilidades; track d) { <option [value]="d">{{ d }}</option> }
+            </select>
+          </div>
+
+          <div class="campo campo-completo">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="2" [(ngModel)]="oc.descripcion"></textarea>
+          </div>
+
+          <div class="campo">
+            <label for="modalidad">Modalidad</label>
+            <select id="modalidad" name="modalidad" [(ngModel)]="oc.modalidad" required>
+              @for (m of modalidades; track m) { <option [value]="m">{{ m }}</option> }
+            </select>
+          </div>
+          <div></div>
+
+          @if (oc.modalidad !== 'Alquiler') {
+            <div class="campo">
+              <label for="precioVenta">Precio de venta ($)</label>
+              <input id="precioVenta" name="precioVenta" type="number" min="1" [(ngModel)]="oc.precioVenta" required />
+            </div>
+          }
+          @if (oc.modalidad !== 'Venta') {
+            <div class="campo">
+              <label for="precioAlquiler">Precio de alquiler ($/mes)</label>
+              <input id="precioAlquiler" name="precioAlquiler" type="number" min="1" [(ngModel)]="oc.precioAlquiler" required />
+            </div>
+          }
+
+          <div class="campo">
+            <label for="propietario">Propietario</label>
+            <select id="propietario" name="propietario" [(ngModel)]="oc.idPropietario" required>
+              <option value="">Seleccione…</option>
+              @for (p of propietarios; track p.id) { <option [value]="p.id">{{ p.nombres }} {{ p.apellidos }}</option> }
+            </select>
+          </div>
+          <div class="campo">
+            <label for="oficinaResp">Oficina responsable</label>
+            <select id="oficinaResp" name="oficinaResp" [(ngModel)]="oc.idOficinaResponsable" required>
+              <option value="">Seleccione…</option>
+              @for (o of oficinas; track o.id) { <option [value]="o.id">{{ o.nombre }}</option> }
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="oficinaLlaves">Oficina con las llaves (opcional)</label>
+            <select id="oficinaLlaves" name="oficinaLlaves" [(ngModel)]="oc.idOficinaLlaves">
+              <option value="">Sin custodia asignada</option>
+              @for (o of oficinas; track o.id) { <option [value]="o.id">{{ o.nombre }}</option> }
+            </select>
+          </div>
+          <div></div>
+
+          <div class="campo">
+            <label for="imagenPrincipal">URL imagen principal (opcional)</label>
+            <input id="imagenPrincipal" name="imagenPrincipal" type="url" [(ngModel)]="oc.imagenPrincipal" placeholder="https://..." />
+          </div>
+          <div class="campo">
+            <label for="galeria">Galería: una URL por línea (opcional)</label>
+            <textarea id="galeria" name="galeria" rows="2" [(ngModel)]="oc.galeriaTexto"></textarea>
+          </div>
+
+          @if (oc.tipo === 'Villa') {
+            <div class="campo campo-completo titulo-subgrupo">Características de la villa</div>
+            <div class="campo"><label for="habVilla">Habitaciones</label><input id="habVilla" name="habVilla" type="number" min="0" [(ngModel)]="oc.habitaciones" /></div>
+            <div class="campo"><label for="banVilla">Baños</label><input id="banVilla" name="banVilla" type="number" min="0" [(ngModel)]="oc.banos" /></div>
+            <div class="campo"><label for="cocVilla">Cocinas</label><input id="cocVilla" name="cocVilla" type="number" min="0" [(ngModel)]="oc.cocinas" /></div>
+            <div class="campo"><label for="parcela">Parcela (m²)</label><input id="parcela" name="parcela" type="number" min="0" [(ngModel)]="oc.parcelaM2" /></div>
+            <div class="campo"><label for="urb">Urbanización</label><input id="urb" name="urb" [(ngModel)]="oc.urbanizacion" /></div>
+            <div class="campo campo-completo"><label for="equip">Equipamiento (separado por comas)</label><input id="equip" name="equip" [(ngModel)]="oc.equipamientoTexto" placeholder="Piscina, Garaje, Jardín" /></div>
+          } @else if (oc.tipo === 'Local') {
+            <div class="campo campo-completo titulo-subgrupo">Características del local</div>
+            <div class="campo"><label for="accesos">N° de accesos</label><input id="accesos" name="accesos" type="number" min="0" [(ngModel)]="oc.numeroAccesos" /></div>
+            <div class="campo">
+              <label for="acond">Acondicionamiento</label>
+              <select id="acond" name="acond" [(ngModel)]="oc.acondicionamiento">
+                @for (a of acondicionamientos; track a) { <option [value]="a">{{ a }}</option> }
+              </select>
+            </div>
+          } @else {
+            <div class="campo campo-completo titulo-subgrupo">Características</div>
+            <div class="campo"><label for="hab">Habitaciones / ambientes</label><input id="hab" name="hab" type="number" min="0" [(ngModel)]="oc.habitaciones" /></div>
+            <div class="campo"><label for="ban">Baños</label><input id="ban" name="ban" type="number" min="0" [(ngModel)]="oc.banos" /></div>
+          }
+        </div>
+
+        @if (error) { <p class="mensaje-error">{{ error }}</p> }
+        <div class="acciones-formulario">
+          <button class="btn-brutal btn-lima" type="submit" [disabled]="f.invalid">{{ seleccionado ? 'Actualizar' : 'Guardar' }}</button>
+          <button class="btn-brutal" type="button" (click)="close.emit()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+}

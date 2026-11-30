@@ -1,0 +1,191 @@
+/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --tinta: #141414;
+  --concreto-900: #211f1a;
+  --concreto-700: #4a473e;
+  --concreto-500: #8a8578;
+  --concreto-300: #c7c1b2;
+  --concreto-200: #e3ddcf;
+  --papel: #f3f0e8;
+  --blanco: #fffdf8;
+  --lima: #d7ff3e;
+  --lima-oscuro: #9fcc00;
+  --coral: #ff5a3c;
+  --coral-oscuro: #c73f23;
+  --azul-plano: #3e7cff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--tinta);
+  background-color: var(--papel);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(20,20,20,.05) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(20,20,20,.05) 0 1px, transparent 1px 32px);
+}
+
+h1, h2, h3, .titulo-industrial {
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  line-height: 1;
+  margin: 0;
+}
+
+/* ---------- Panel con sombra dura (sin difuminar), estilo "recortado" ---------- */
+.panel-brutal {
+  background: var(--blanco);
+  border: 3px solid var(--tinta);
+  box-shadow: 7px 7px 0 var(--tinta);
+}
+
+/* ---------- Botones "prensados": la sombra desaparece al presionar ---------- */
+.btn-brutal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 3px solid var(--tinta);
+  background: var(--blanco);
+  color: var(--tinta);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--tinta);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn-brutal:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--tinta); }
+.btn-brutal:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--tinta); }
+.btn-brutal:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--tinta); }
+
+.btn-brutal.btn-lima { background: var(--lima); }
+.btn-brutal.btn-coral { background: var(--coral); color: var(--blanco); }
+.btn-brutal.btn-tinta { background: var(--tinta); color: var(--papel); }
+.btn-brutal.btn-chico { padding: 7px 12px; font-size: 12px; box-shadow: 3px 3px 0 var(--tinta); }
+.btn-brutal.btn-chico:active { transform: translate(3px, 3px); }
+
+/* ---------- Sello de estado: insignia rotada tipo timbre de goma ---------- */
+.sello {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 2.5px solid currentColor;
+  border-radius: 999px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transform: rotate(-3deg);
+}
+.sello-disponible { color: var(--lima-oscuro); }
+.sello-reservado { color: var(--azul-plano); }
+.sello-alquilado { color: var(--tinta); }
+.sello-vendido { color: var(--coral-oscuro); }
+
+/* ---------- Sello circular "360°" giratorio, insignia de marca ---------- */
+.sello-360 {
+  position: relative;
+  width: 60px; height: 60px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--tinta);
+  background: var(--lima);
+  border-radius: 50%;
+  border: 3px solid var(--tinta);
+}
+.sello-360::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px dashed var(--tinta);
+  animation: girar 14s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* ---------- Formularios ---------- */
+.campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.campo label { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+.campo input, .campo select, .campo textarea {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  padding: 10px;
+  border: 2.5px solid var(--tinta);
+  background: var(--papel);
+  color: var(--tinta);
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus {
+  outline: none;
+  background: var(--blanco);
+  box-shadow: 3px 3px 0 var(--lima-oscuro);
+}
+.campo .error-campo { color: var(--coral-oscuro); font-size: 12px; font-weight: 600; }
+
+.titulo-pagina { font-size: 34px; margin-bottom: 4px; }
+.subtitulo-pagina { margin: 0 0 22px; color: var(--concreto-700); font-size: 14px; font-weight: 600; }
+
+/* ---------- Modales de formulario (compartido) ---------- */
+.fondo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 20, 20, .75);
+}
+.modal-formulario {
+  width: min(100%, 680px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+}
+.titulo-modal { font-size: 20px; margin-bottom: 16px; }
+.scroll-formulario { overflow-y: auto; min-height: 0; }
+.grilla-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
+.campo-completo { grid-column: 1 / -1; }
+.titulo-subgrupo {
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: .4px;
+  border-top: 2.5px solid var(--concreto-300);
+  padding-top: 12px;
+  margin-top: 6px;
+}
+.acciones-formulario { display: flex; gap: 10px; margin-top: 18px; }
+
+.mensaje-error {
+  border: 2.5px solid var(--coral);
+  background: #fff1ec;
+  color: var(--coral-oscuro);
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .grilla-2 { grid-template-columns: 1fr; }
+}
+
+/* ---------- Impresión (RF-09): cada reporte oculta el resto de la página ---------- */
+@media print {
+  .cabecera, .nav-principal, .no-imprimir { display: none !important; }
+  body.imprimir-ficha .ocultar-en-ficha { display: none !important; }
+  body.imprimir-resumen .ocultar-en-resumen { display: none !important; }
+}

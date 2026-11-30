@@ -1,0 +1,15 @@
+<article class="tarjeta panel-brutal">
+  <div class="foto-wrap">
+    <img [src]="inmueble.imagenPrincipal" [alt]="inmueble.tipo + ' en ' + inmueble.ciudad" (error)="onImagenError($event)" />
+    <span class="sello" [class]="'sello-' + inmueble.disponibilidad.toLowerCase()">{{ inmueble.disponibilidad }}</span>
+    <span class="etiqueta-ref">{{ inmueble.id }}</span>
+  </div>
+
+  <div class="cuerpo">
+    <h3 class="tipo">{{ inmueble.tipo }}</h3>
+    <p class="ubicacion">{{ inmueble.zona }}, {{ inmueble.ciudad }}</p>
+    <p class="datos-breves">{{ inmueble.superficieM2 }} m² · {{ inmueble.modalidad }}</p>
+    <p class="precio">{{ precioTexto() }}</p>
+    <a class="btn-brutal btn-lima btn-chico" [routerLink]="['/catalogo', inmueble.id]">Ver detalle</a>
+  </div>
+</article>

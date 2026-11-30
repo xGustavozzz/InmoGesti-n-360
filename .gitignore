@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Compilados
+dist/
+.angular/
+*.tsbuildinfo
+
+# Pruebas
+coverage/
+
+# Variables de entorno (usar .env.example como plantilla)
+.env
+.env.local
+
+# Archivos subidos por el backend
+backend/uploads/
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Herramientas de IA
+.claude/
+.agents/

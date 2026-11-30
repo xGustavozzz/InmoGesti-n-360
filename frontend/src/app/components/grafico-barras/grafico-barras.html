@@ -1,0 +1,21 @@
+<div class="grafico panel-brutal">
+  <h3 class="grafico-titulo">{{ titulo }}</h3>
+
+  @if (datos.length) {
+    <div class="barras">
+      @for (d of datos; track d.etiqueta) {
+        <div class="columna">
+          <span class="valor">{{ d.total }}</span>
+          <div class="barra" [style.height.%]="(d.total / maximo) * 100" [style.background]="color"></div>
+        </div>
+      }
+    </div>
+    <div class="etiquetas">
+      @for (d of datos; track d.etiqueta) {
+        <span class="etiqueta">{{ d.etiqueta }}</span>
+      }
+    </div>
+  } @else {
+    <p class="sin-datos">Sin datos para graficar.</p>
+  }
+</div>

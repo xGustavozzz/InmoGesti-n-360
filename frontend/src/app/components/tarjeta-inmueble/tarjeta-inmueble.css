@@ -1,0 +1,28 @@
+.tarjeta { display: flex; flex-direction: column; height: 100%; }
+
+.foto-wrap { position: relative; border-bottom: 3px solid var(--tinta); }
+.foto-wrap img { display: block; width: 100%; height: 170px; object-fit: cover; }
+
+.sello-disponible, .sello-reservado, .sello-alquilado, .sello-vendido {
+  position: absolute;
+  top: 10px; left: 10px;
+  background: var(--blanco);
+}
+
+.etiqueta-ref {
+  position: absolute;
+  bottom: 8px; right: 8px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  letter-spacing: .5px;
+}
+
+.cuerpo { padding: 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.tipo { font-size: 20px; }
+.ubicacion { margin: 0; font-size: 13px; font-weight: 600; color: var(--concreto-700); }
+.datos-breves { margin: 0 0 6px; font-size: 13px; color: var(--concreto-700); }
+.precio { margin: 0 0 12px; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 22px; }
+.cuerpo .btn-brutal { margin-top: auto; align-self: flex-start; }

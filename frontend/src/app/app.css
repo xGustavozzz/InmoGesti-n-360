@@ -1,0 +1,44 @@
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 16px 28px;
+  background: var(--papel);
+  border-bottom: 3px solid var(--tinta);
+}
+
+.marca { display: flex; align-items: center; gap: 14px; }
+.marca h1 { font-size: 26px; }
+.eslogan { margin: 2px 0 0; font-size: 12px; color: var(--concreto-700); font-weight: 600; }
+
+.nav-principal {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-principal a {
+  padding: 9px 16px;
+  border: 2.5px solid var(--tinta);
+  background: var(--blanco);
+  color: var(--tinta);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  transition: transform .08s, box-shadow .08s;
+}
+.nav-principal a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--tinta); }
+.nav-principal a.activo { background: var(--lima); }
+
+.contenido { padding: 28px; max-width: 1320px; margin: 0 auto; }
+
+@media (max-width: 760px) {
+  .cabecera { padding: 14px 16px; }
+  .contenido { padding: 16px; }
+  .nav-principal { width: 100%; justify-content: space-between; }
+  .nav-principal a { flex: 1 1 auto; text-align: center; padding: 9px 8px; }
+}
