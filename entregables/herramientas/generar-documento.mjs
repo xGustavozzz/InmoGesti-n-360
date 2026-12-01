@@ -134,8 +134,19 @@ async function medidas(rutaRelativa, anchoDestino) {
   return { ancho: anchoDestino, alto: Math.round((alto / ancho) * anchoDestino) };
 }
 
-async function figura(rutaRelativa, leyenda, anchoDestino = 620) {
-  const { ancho, alto } = await medidas(rutaRelativa, anchoDestino);
+/**
+ * El ancho útil de la página es de 624 px y el alto de 864 px: si la imagen
+ * excede el alto disponible se reduce en proporción para que no se desborde.
+ */
+const ANCHO_MAXIMO_PX = 615;
+const ALTO_MAXIMO_PX = 690;
+
+async function figura(rutaRelativa, leyenda, anchoDestino = 615) {
+  let { ancho, alto } = await medidas(rutaRelativa, Math.min(anchoDestino, ANCHO_MAXIMO_PX));
+  if (alto > ALTO_MAXIMO_PX) {
+    ancho = Math.round(ancho * (ALTO_MAXIMO_PX / alto));
+    alto = ALTO_MAXIMO_PX;
+  }
   return imagen(rutaRelativa, ancho, alto, leyenda);
 }
 
@@ -187,7 +198,7 @@ hijos.push(
       ['Persistencia', 'TypeORM 1.1', 'Mapeo objeto-relacional y transacciones'],
       ['Base de datos', 'PostgreSQL 17', 'Almacenamiento, integridad referencial e índices'],
       ['Seguridad', 'JWT con Passport y bcrypt', 'Autenticación y autorización por rol'],
-      ['Documentación', 'Swagger (OpenAPI) y Postman', 'Descripción y prueba de los 94 endpoints'],
+      ['Documentación', 'Swagger (OpenAPI) y Postman', 'Descripción y prueba de las 94 operaciones de la API'],
       ['Reportes', 'ExcelJS y PDFKit', 'Exportación a Excel y PDF'],
     ],
     [0.17, 0.33, 0.5],
@@ -570,7 +581,8 @@ hijos.push(
   parrafo(
     'La segunda fase cumple lo que pedía el enunciado: el almacenamiento local desapareció y en su lugar ' +
     'hay una base de datos relacional con doce tablas, una API REST documentada de noventa y cuatro ' +
-    'endpoints y un cliente Angular que la consume con control de acceso por rol.',
+    'operaciones sobre sesenta y siete rutas, y un cliente Angular que la consume con control de acceso ' +
+    'por rol.',
   ),
   parrafo(
     'El punto que más trabajo exigió no fue la interfaz sino la consistencia: el alta de un contrato toca ' +
