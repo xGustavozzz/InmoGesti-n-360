@@ -57,13 +57,22 @@ export class PagosService {
     return pago;
   }
 
-  /** Estado de cuenta de un contrato: cuotas, totales y mora (RF-18). */
+  /**
+   * Estado de cuenta de un contrato: cuotas, totales y mora (RF-18).
+   * Un contrato pendiente o cancelado no tiene cuotas: eso no es un error,
+   * se devuelve el estado en cero.
+   */
   async estadoCuenta(contratoId: number) {
+    const contrato = await this.dataSource.getRepository(Contrato).findOne({
+      where: { id: contratoId },
+      select: { id: true },
+    });
+    if (!contrato) throw new NotFoundException(`No existe el contrato ${contratoId}`);
+
     const pagos = await this.repo.find({
       where: { contrato: { id: contratoId } },
       order: { periodo: 'ASC' },
     });
-    if (pagos.length === 0) throw new NotFoundException(`El contrato ${contratoId} no tiene cuotas registradas`);
 
     const hoy = hoyIso();
     const totalFacturado = dinero(pagos.reduce((s, p) => s + p.valorMensual, 0));

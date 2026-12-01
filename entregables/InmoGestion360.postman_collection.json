@@ -1,0 +1,3334 @@
+{
+  "info": {
+    "name": "InmoGestión 360 — API",
+    "description": "Colección generada desde el documento OpenAPI del backend.\n\nCómo usarla:\n1. Ejecute «Iniciar sesión y obtener el token JWT» en la carpeta Autenticación. El token se guarda solo en la variable {{token}}.\n2. El resto de peticiones ya lo envían como Bearer heredado de la colección.\n\nCuentas de prueba (contraseña Inmo.2026): admin@inmogestion360.ec (Administrador), agente.machala@inmogestion360.ec (Agente), andrea.mendoza@correo.com (Arrendatario).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "servidor",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Iniciar sesión y obtener el token JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/auth/login",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@inmogestion360.ec\",\n  \"password\": \"Inmo.2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const datos = pm.response.json();",
+                  "pm.collectionVariables.set(\"token\", datos.token);",
+                  "pm.test(\"Devuelve un token\", () => pm.expect(datos.token).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Datos del usuario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/auth/perfil",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "perfil"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Cambiar la propia contraseña",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/usuarios/mi-password",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "mi-password"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passwordActual\": \"Inmo.2026\",\n  \"passwordNueva\": \"NuevaClave.2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar usuarios del sistema",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/usuarios",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Crear un usuario con su rol",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/usuarios",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agente.pasaje@inmogestion360.ec\",\n  \"password\": \"Inmo.2026\",\n  \"nombres\": \"Lorena Castillo\",\n  \"rol\": \"Administrador\",\n  \"arrendatarioId\": 0,\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtener un usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/usuarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar un usuario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/usuarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agente.pasaje@inmogestion360.ec\",\n  \"password\": \"Inmo.2026\",\n  \"nombres\": \"Lorena Castillo\",\n  \"rol\": \"Administrador\",\n  \"arrendatarioId\": 0,\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Desactivar un usuario (no se elimina físicamente)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/usuarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Oficinas",
+      "item": [
+        {
+          "name": "Listar oficinas con filtros y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/oficinas",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "oficinas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca en nombre, cantón, ciudad o dirección",
+                  "disabled": true
+                },
+                {
+                  "key": "canton",
+                  "value": "Machala",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "activa",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Registrar una oficina",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/oficinas",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "oficinas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"InmoGestión 360 · Machala Centro\",\n  \"canton\": \"Machala\",\n  \"ciudad\": \"El Oro\",\n  \"direccion\": \"Av. 25 de Junio y Bolívar\",\n  \"telefono\": \"07-293-1000\",\n  \"activa\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catálogo de oficinas activas para selectores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/oficinas/catalogo",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "oficinas",
+                "catalogo"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener una oficina",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/oficinas/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "oficinas",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar una oficina",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/oficinas/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "oficinas",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"InmoGestión 360 · Machala Centro\",\n  \"canton\": \"Machala\",\n  \"ciudad\": \"El Oro\",\n  \"direccion\": \"Av. 25 de Junio y Bolívar\",\n  \"telefono\": \"07-293-1000\",\n  \"activa\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar o desactivar una oficina",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/oficinas/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "oficinas",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Propietarios",
+      "item": [
+        {
+          "name": "Listar propietarios con búsqueda y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/propietarios",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "propietarios"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca en identificación, nombres, apellidos o correo",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Registrar un propietario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/propietarios",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "propietarios"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"0701234567\",\n  \"nombres\": \"María Fernanda\",\n  \"apellidos\": \"Suárez Jiménez\",\n  \"telefono\": \"099-111-2233\",\n  \"email\": \"mf.suarez@correo.com\",\n  \"direccion\": \"Cdla. Las Brisas, calle 3ra\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catálogo de propietarios para selectores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/propietarios/catalogo",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "propietarios",
+                "catalogo"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener un propietario con sus inmuebles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/propietarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "propietarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar un propietario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/propietarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "propietarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"0701234567\",\n  \"nombres\": \"María Fernanda\",\n  \"apellidos\": \"Suárez Jiménez\",\n  \"telefono\": \"099-111-2233\",\n  \"email\": \"mf.suarez@correo.com\",\n  \"direccion\": \"Cdla. Las Brisas, calle 3ra\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar un propietario sin registros asociados",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/propietarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "propietarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Listar clientes interesados con búsqueda y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/clientes",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca en identificación, nombres, apellidos o correo",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Registrar un cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/clientes",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"0756781234\",\n  \"nombres\": \"Felipe\",\n  \"apellidos\": \"Ulloa Barzola\",\n  \"telefono\": \"099-700-0001\",\n  \"email\": \"felipe.ulloa@correo.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catálogo de clientes para selectores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/clientes/catalogo",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "catalogo"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener un cliente con sus visitas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/clientes/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar un cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/clientes/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"0756781234\",\n  \"nombres\": \"Felipe\",\n  \"apellidos\": \"Ulloa Barzola\",\n  \"telefono\": \"099-700-0001\",\n  \"email\": \"felipe.ulloa@correo.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar un cliente sin visitas registradas",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/clientes/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arrendatarios",
+      "item": [
+        {
+          "name": "Listar arrendatarios con filtros y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/arrendatarios",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "arrendatarios"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca en identificación, nombres, apellidos, correo u ocupación",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "conContratoActivo",
+                  "value": "",
+                  "description": "true devuelve solo arrendatarios con contrato activo",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Registrar un arrendatario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/arrendatarios",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "arrendatarios"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"0705554433\",\n  \"nombres\": \"Andrea Carolina\",\n  \"apellidos\": \"Mendoza Castro\",\n  \"telefono\": \"099-800-1122\",\n  \"email\": \"andrea.mendoza@correo.com\",\n  \"direccion\": \"Machala, Cdla. Las Crucitas\",\n  \"ocupacion\": \"Docente\",\n  \"referencias\": \"Ing. Pedro Loayza — 099-123-4567 (jefe inmediato)\",\n  \"estado\": \"Activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catálogo de arrendatarios activos para selectores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/arrendatarios/catalogo",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "arrendatarios",
+                "catalogo"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener un arrendatario con sus contratos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/arrendatarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "arrendatarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar un arrendatario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/arrendatarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "arrendatarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificacion\": \"0705554433\",\n  \"nombres\": \"Andrea Carolina\",\n  \"apellidos\": \"Mendoza Castro\",\n  \"telefono\": \"099-800-1122\",\n  \"email\": \"andrea.mendoza@correo.com\",\n  \"direccion\": \"Machala, Cdla. Las Crucitas\",\n  \"ocupacion\": \"Docente\",\n  \"referencias\": \"Ing. Pedro Loayza — 099-123-4567 (jefe inmediato)\",\n  \"estado\": \"Activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar o dar de baja a un arrendatario",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/arrendatarios/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "arrendatarios",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Historial de arrendamientos del arrendatario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/arrendatarios/:id/historial",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "arrendatarios",
+                ":id",
+                "historial"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Imágenes de inmuebles",
+      "item": [
+        {
+          "name": "Galería de un inmueble, con la principal primero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:inmuebleId/imagenes",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":inmuebleId",
+                "imagenes"
+              ],
+              "variable": [
+                {
+                  "key": "inmuebleId",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Subir una fotografía",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:inmuebleId/imagenes",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":inmuebleId",
+                "imagenes"
+              ],
+              "variable": [
+                {
+                  "key": "inmuebleId",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Formatos admitidos: image/jpeg, image/png, image/webp. Tamaño máximo: 3 MB.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Marcar como principal o reordenar una imagen",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/imagenes/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "imagenes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"esPrincipal\": false,\n  \"orden\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar una imagen y su archivo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/imagenes/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "imagenes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inmuebles",
+      "item": [
+        {
+          "name": "Búsqueda avanzada de inmuebles con paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca en referencia, dirección, zona, ciudad o descripción",
+                  "disabled": true
+                },
+                {
+                  "key": "tipo",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "modalidad",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "disponibilidad",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ciudad",
+                  "value": "Machala",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "canton",
+                  "value": "Machala",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "zona",
+                  "value": "Unioro",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "precioMin",
+                  "value": "200",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "precioMax",
+                  "value": "1500",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "superficieMin",
+                  "value": "60",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "superficieMax",
+                  "value": "250",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "habitacionesMin",
+                  "value": "3",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "propietarioId",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "oficinaId",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "soloDisponibles",
+                  "value": "",
+                  "description": "true devuelve solo los inmuebles sin contrato activo",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Registrar un inmueble",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"referencia\": \"INM-026\",\n  \"tipo\": \"Casa\",\n  \"superficieM2\": 120,\n  \"direccion\": \"Cdla. Unioro, calle 2da\",\n  \"ciudad\": \"Machala\",\n  \"canton\": \"Machala\",\n  \"zona\": \"Unioro\",\n  \"descripcion\": \"Casa de un piso con jardín frontal.\",\n  \"modalidad\": \"Venta\",\n  \"disponibilidad\": \"Disponible\",\n  \"precioVenta\": 85000,\n  \"precioAlquiler\": 320,\n  \"propietarioId\": 1,\n  \"oficinaResponsableId\": 1,\n  \"oficinaLlavesId\": 1,\n  \"habitaciones\": 3,\n  \"banos\": 2,\n  \"cocinas\": 1,\n  \"parcelaM2\": 400,\n  \"urbanizacion\": \"Los Almendros\",\n  \"equipamiento\": [\n    \"Piscina\",\n    \"Garaje doble\"\n  ],\n  \"numeroAccesos\": 2,\n  \"acondicionamiento\": \"Acondicionado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtener un inmueble con sus imágenes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar un inmueble",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"referencia\": \"INM-026\",\n  \"tipo\": \"Casa\",\n  \"superficieM2\": 120,\n  \"direccion\": \"Cdla. Unioro, calle 2da\",\n  \"ciudad\": \"Machala\",\n  \"canton\": \"Machala\",\n  \"zona\": \"Unioro\",\n  \"descripcion\": \"Casa de un piso con jardín frontal.\",\n  \"modalidad\": \"Venta\",\n  \"disponibilidad\": \"Disponible\",\n  \"precioVenta\": 85000,\n  \"precioAlquiler\": 320,\n  \"propietarioId\": 1,\n  \"oficinaResponsableId\": 1,\n  \"oficinaLlavesId\": 1,\n  \"habitaciones\": 3,\n  \"banos\": 2,\n  \"cocinas\": 1,\n  \"parcelaM2\": 400,\n  \"urbanizacion\": \"Los Almendros\",\n  \"equipamiento\": [\n    \"Piscina\",\n    \"Garaje doble\"\n  ],\n  \"numeroAccesos\": 2,\n  \"acondicionamiento\": \"Acondicionado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar un inmueble sin historial de contratos",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Historial de contratos del inmueble",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:id/contratos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":id",
+                "contratos"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Verificar disponibilidad del inmueble en un rango de fechas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:id/disponibilidad",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":id",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2027-01-01",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "hasta",
+                  "value": "2027-12-31",
+                  "description": "",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cambiar el estado de disponibilidad",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/inmuebles/:id/disponibilidad",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "inmuebles",
+                ":id",
+                "disponibilidad"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disponibilidad\": \"Disponible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Visitas",
+      "item": [
+        {
+          "name": "Listar visitas con filtros y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/visitas",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "visitas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "inmuebleId",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "clienteId",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-11-01",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Agendar una visita",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/visitas",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "visitas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inmuebleId\": 1,\n  \"clienteId\": 1,\n  \"fecha\": \"2026-12-15\",\n  \"hora\": \"10:00\",\n  \"comentario\": \"El cliente pidió ver también el patio.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Agenda de visitas no canceladas en un rango de fechas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/visitas/agenda",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "visitas",
+                "agenda"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2027-01-01",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "hasta",
+                  "value": "2027-12-31",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener una visita",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/visitas/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "visitas",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar o reprogramar una visita",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/visitas/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "visitas",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inmuebleId\": 1,\n  \"clienteId\": 1,\n  \"fecha\": \"2026-12-15\",\n  \"hora\": \"10:00\",\n  \"comentario\": \"El cliente pidió ver también el patio.\",\n  \"estado\": \"Programada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar una visita no realizada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/visitas/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "visitas",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cancelar una visita",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/visitas/:id/cancelar",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "visitas",
+                ":id",
+                "cancelar"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contratos",
+      "item": [
+        {
+          "name": "Contratos del arrendatario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/mis-contratos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                "mis-contratos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca por código, referencia del inmueble o nombre del arrendatario",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "inmuebleId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "arrendatarioId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "propietarioId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "oficinaId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-01-01",
+                  "description": "Contratos vigentes desde esta fecha",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "vencenEnDias",
+                  "value": "30",
+                  "description": "Contratos activos que vencen dentro de N días",
+                  "disabled": true
+                },
+                {
+                  "key": "conMora",
+                  "value": "",
+                  "description": "true devuelve solo contratos con cuotas vencidas",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Listar contratos con filtros y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/contratos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca por código, referencia del inmueble o nombre del arrendatario",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "inmuebleId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "arrendatarioId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "propietarioId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "oficinaId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-01-01",
+                  "description": "Contratos vigentes desde esta fecha",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "vencenEnDias",
+                  "value": "30",
+                  "description": "Contratos activos que vencen dentro de N días",
+                  "disabled": true
+                },
+                {
+                  "key": "conMora",
+                  "value": "",
+                  "description": "true devuelve solo contratos con cuotas vencidas",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Crear un contrato y generar su plan de pagos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/contratos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inmuebleId\": 1,\n  \"arrendatarioId\": 1,\n  \"fechaInicio\": \"2027-01-01\",\n  \"fechaFin\": \"2027-12-31\",\n  \"canonMensual\": 320,\n  \"valorGarantia\": 320,\n  \"diaVencimiento\": 5,\n  \"condiciones\": \"Incluye alícuota de condominio.\",\n  \"observaciones\": \"\",\n  \"activarAhora\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Contratos activos próximos a vencer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/proximos-a-vencer",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                "proximos-a-vencer"
+              ],
+              "query": [
+                {
+                  "key": "dias",
+                  "value": "30",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener un contrato con sus pagos y garantía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Actualizar condiciones o extender la vigencia",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaFin\": \"2027-12-31\",\n  \"diaVencimiento\": 5,\n  \"condiciones\": \"\",\n  \"observaciones\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Archivar un contrato (borrado lógico)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Activar un contrato pendiente de firma",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/:id/activar",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                ":id",
+                "activar"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Finalizar un contrato y liquidar la garantía",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/:id/finalizar",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                ":id",
+                "finalizar"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2026-12-31\",\n  \"descuentoGarantia\": 80,\n  \"motivoDescuento\": \"Reparación de la puerta principal.\",\n  \"devolverSaldo\": false,\n  \"observaciones\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancelar un contrato sin cobros registrados",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/:id/cancelar",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                ":id",
+                "cancelar"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Renovar un contrato activo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/contratos/:id/renovar",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "contratos",
+                ":id",
+                "renovar"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2028-01-01\",\n  \"fechaFin\": \"2028-12-31\",\n  \"canonMensual\": 340,\n  \"observaciones\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagos",
+      "item": [
+        {
+          "name": "Cuotas del arrendatario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/pagos/mis-pagos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                "mis-pagos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca por código de pago, código de contrato o comprobante",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "contratoId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "arrendatarioId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "inmuebleId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "periodo",
+                  "value": "2026-11",
+                  "description": "Período facturado (YYYY-MM)",
+                  "disabled": true
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-01-01",
+                  "description": "Vencimiento desde",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "Vencimiento hasta",
+                  "disabled": true
+                },
+                {
+                  "key": "soloMora",
+                  "value": "",
+                  "description": "true devuelve solo las cuotas con saldo y vencimiento pasado",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Listar cuotas con filtros y paginación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/pagos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "pagos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "",
+                  "description": "Campo por el que se ordena",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "buscar",
+                  "value": "",
+                  "description": "Busca por código de pago, código de contrato o comprobante",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "contratoId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "arrendatarioId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "inmuebleId",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "periodo",
+                  "value": "2026-11",
+                  "description": "Período facturado (YYYY-MM)",
+                  "disabled": true
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-01-01",
+                  "description": "Vencimiento desde",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "Vencimiento hasta",
+                  "disabled": true
+                },
+                {
+                  "key": "soloMora",
+                  "value": "",
+                  "description": "true devuelve solo las cuotas con saldo y vencimiento pasado",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Estado de cuenta de un contrato",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/pagos/estado-cuenta/:contratoId",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                "estado-cuenta",
+                ":contratoId"
+              ],
+              "variable": [
+                {
+                  "key": "contratoId",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener una cuota",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/pagos/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Registrar un abono total o parcial",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/pagos/:id/registrar",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                ":id",
+                "registrar"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 320,\n  \"metodo\": \"Efectivo\",\n  \"fechaPago\": \"2026-12-03\",\n  \"comprobante\": \"TRF-99120\",\n  \"observaciones\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Marcar como vencidas las cuotas pendientes caducadas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/pagos/actualizar-vencidas",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                "actualizar-vencidas"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Garantías",
+      "item": [
+        {
+          "name": "Listar garantías con sus movimientos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/garantias",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "garantias"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Resumen económico de las garantías en custodia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/garantias/resumen",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "garantias",
+                "resumen"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Garantía de un contrato",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/garantias/contrato/:contratoId",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "garantias",
+                "contrato",
+                ":contratoId"
+              ],
+              "variable": [
+                {
+                  "key": "contratoId",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Obtener una garantía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/garantias/:id",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "garantias",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Registrar un descuento o una devolución",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{servidor}}/api/garantias/:id/movimientos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "garantias",
+                ":id",
+                "movimientos"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"Descuento\",\n  \"valor\": 80,\n  \"fecha\": \"2026-12-31\",\n  \"motivo\": \"Reparación de la puerta principal.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultas obligatorias",
+      "item": [
+        {
+          "name": "1. Casas disponibles por ciudad y rango de precios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/casas-disponibles",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "casas-disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ciudad",
+                  "value": "Machala",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "precioMin",
+                  "value": "50000",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "precioMax",
+                  "value": "150000",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "2. Inmuebles actualmente alquilados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/inmuebles-alquilados",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "inmuebles-alquilados"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "3. Contratos que vencerán en los próximos 30 días",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/contratos-por-vencer",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "contratos-por-vencer"
+              ],
+              "query": [
+                {
+                  "key": "dias",
+                  "value": "30",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "4. Arrendatarios con pagos vencidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/arrendatarios-con-mora",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "arrendatarios-con-mora"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "5. Ingresos por período",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/ingresos-por-periodo",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "ingresos-por-periodo"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-01-01",
+                  "description": "Por omisión, inicio del año en curso",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "Por omisión, hoy",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "6. Historial de alquileres por inmueble",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/historial-inmueble/:inmuebleId",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "historial-inmueble",
+                ":inmuebleId"
+              ],
+              "variable": [
+                {
+                  "key": "inmuebleId",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "7. Oficinas con mayor número de contratos activos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/oficinas-por-contratos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "oficinas-por-contratos"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "8. Pagos pendientes por arrendatario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/pagos-pendientes-por-arrendatario",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "pagos-pendientes-por-arrendatario"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "9. Inmuebles con mayor ocupación durante un período",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/mayor-ocupacion",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "mayor-ocupacion"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-01-01",
+                  "description": "Por omisión, inicio del año en curso",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "Por omisión, hoy",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "10. Garantías pendientes de devolución",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/consultas/garantias-pendientes",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "consultas",
+                "garantias-pendientes"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Panel",
+      "item": [
+        {
+          "name": "Indicadores y series del panel en una sola respuesta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/panel",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "panel"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Solo los indicadores numéricos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/panel/indicadores",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "panel",
+                "indicadores"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Solo las series para los gráficos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/panel/graficos",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "panel",
+                "graficos"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "Cartera de contratos con su cobranza (Excel)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/reportes/cartera.xlsx",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "cartera.xlsx"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Catálogo de inmuebles (Excel)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/reportes/inmuebles.xlsx",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "inmuebles.xlsx"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cuotas en mora (Excel)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/reportes/mora.xlsx",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "mora.xlsx"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Ingresos por período (Excel)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/reportes/ingresos.xlsx",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "ingresos.xlsx"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-01-01",
+                  "description": "Por omisión, inicio del año en curso",
+                  "disabled": true
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31",
+                  "description": "Por omisión, hoy",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Resumen gerencial con indicadores y cuadros (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/reportes/resumen-gerencial.pdf",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "resumen-gerencial.pdf"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Ficha imprimible de un inmueble (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/reportes/inmueble/:id.pdf",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "inmueble",
+                "{id}.pdf"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Estado de cuenta de un contrato (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{servidor}}/api/reportes/contrato/:id.pdf",
+              "host": [
+                "{{servidor}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "contrato",
+                "{id}.pdf"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

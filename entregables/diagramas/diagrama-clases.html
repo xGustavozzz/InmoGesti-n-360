@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>InmoGestión 360 — Diagrama de clases</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 28px;
+      background: #f3f0e8;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    p.pie { margin: 0 0 22px; color: #4a473e; font-size: 13px; font-weight: 600; }
+    #lienzo { background: #fffdf8; border: 3px solid #141414; padding: 20px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <h1>InmoGestión 360 — Diagrama de clases</h1>
+  <p class="pie">Fase 2 · Modelo de dominio persistido con TypeORM sobre PostgreSQL</p>
+
+  <div id="lienzo">
+    <pre class="mermaid">
+classDiagram
+    direction LR
+
+    class Oficina {
+        +id : number
+        +nombre : string
+        +canton : string
+        +ciudad : string
+        +direccion : string
+        +telefono : string
+        +activa : boolean
+    }
+
+    class Propietario {
+        +id : number
+        +identificacion : string
+        +nombres : string
+        +apellidos : string
+        +telefono : string
+        +email : string
+        +direccion : string
+    }
+
+    class Cliente {
+        +id : number
+        +identificacion : string
+        +nombres : string
+        +apellidos : string
+        +telefono : string
+        +email : string
+    }
+
+    class Arrendatario {
+        +id : number
+        +identificacion : string
+        +nombres : string
+        +apellidos : string
+        +telefono : string
+        +email : string
+        +direccion : string
+        +ocupacion : string
+        +referencias : string
+        +estado : EstadoArrendatario
+    }
+
+    class Usuario {
+        +id : number
+        +email : string
+        +passwordHash : string
+        +nombres : string
+        +rol : RolUsuario
+        +activo : boolean
+    }
+
+    class Inmueble {
+        +id : number
+        +referencia : string
+        +tipo : TipoInmueble
+        +superficieM2 : number
+        +direccion : string
+        +ciudad : string
+        +canton : string
+        +zona : string
+        +descripcion : string
+        +disponibilidad : Disponibilidad
+        +modalidad : Modalidad
+        +precioVenta : number
+        +precioAlquiler : number
+        +habitaciones : number
+        +banos : number
+        +cocinas : number
+        +parcelaM2 : number
+        +urbanizacion : string
+        +equipamiento : string
+        +numeroAccesos : number
+        +acondicionamiento : Acondicionamiento
+    }
+
+    class ImagenInmueble {
+        +id : number
+        +url : string
+        +nombreArchivo : string
+        +esPrincipal : boolean
+        +orden : number
+        +creadoEn : Date
+    }
+
+    class Visita {
+        +id : number
+        +fecha : string
+        +hora : string
+        +estado : EstadoVisita
+        +comentario : string
+    }
+
+    class Contrato {
+        +id : number
+        +codigo : string
+        +fechaInicio : string
+        +fechaFin : string
+        +canonMensual : number
+        +valorGarantia : number
+        +diaVencimiento : number
+        +condiciones : string
+        +observaciones : string
+        +estado : EstadoContrato
+        +creadoEn : Date
+        +actualizadoEn : Date
+        +eliminadoEn : Date
+    }
+
+    class Pago {
+        +id : number
+        +codigo : string
+        +periodo : string
+        +fechaVencimiento : string
+        +fechaPago : string
+        +valorMensual : number
+        +abono : number
+        +saldo : number
+        +metodo : MetodoPago
+        +comprobante : string
+        +observaciones : string
+        +estado : EstadoPago
+    }
+
+    class Garantia {
+        +id : number
+        +valorRecibido : number
+        +fechaRecepcion : string
+        +totalDescuentos : number
+        +totalDevuelto : number
+        +saldoPorDevolver : number
+    }
+
+    class MovimientoGarantia {
+        +id : number
+        +tipo : TipoMovimientoGarantia
+        +valor : number
+        +fecha : string
+        +motivo : string
+    }
+
+    Propietario "1" --> "0..*" Inmueble : posee
+    Oficina "1" --> "0..*" Inmueble : gestiona
+    Oficina "0..1" --> "0..*" Inmueble : custodia llaves
+    Inmueble "1" --> "0..*" ImagenInmueble : galeria
+    Inmueble "1" --> "0..*" Visita : recibe
+    Cliente "1" --> "0..*" Visita : solicita
+    Inmueble "1" --> "0..*" Contrato : se arrienda en
+    Arrendatario "1" --> "0..*" Contrato : firma
+    Propietario "1" --> "0..*" Contrato : arrienda
+    Oficina "1" --> "0..*" Contrato : administra
+    Contrato "1" --> "0..*" Pago : genera
+    Contrato "1" --> "0..1" Garantia : respalda
+    Garantia "1" --> "0..*" MovimientoGarantia : registra
+    Usuario "0..1" --> "0..1" Arrendatario : da acceso a
+    </pre>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#fffdf8',
+        primaryTextColor: '#141414',
+        primaryBorderColor: '#141414',
+        lineColor: '#4a473e',
+        secondaryColor: '#d7ff3e',
+        fontFamily: 'Segoe UI, system-ui, sans-serif',
+        fontSize: '14px',
+      },
+    });
+  </script>
+</body>
+</html>

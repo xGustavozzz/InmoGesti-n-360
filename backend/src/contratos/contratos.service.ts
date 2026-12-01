@@ -318,7 +318,7 @@ export class ContratosService {
     const cobrado = contrato.pagos.reduce((suma, p) => suma + p.abono, 0);
     if (cobrado > 0) {
       throw new BadRequestException(
-        `El contrato ya registra cobros por ${dinero(cobrado)}: debe finalizarse, no cancelarse`,
+        `El contrato ya registra cobros por $${dinero(cobrado).toFixed(2)}: debe finalizarse, no cancelarse`,
       );
     }
 

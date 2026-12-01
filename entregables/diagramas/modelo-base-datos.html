@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>InmoGestión 360 — Modelo de base de datos</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 28px;
+      background: #f3f0e8;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    p.pie { margin: 0 0 22px; color: #4a473e; font-size: 13px; font-weight: 600; }
+    #lienzo { background: #fffdf8; border: 3px solid #141414; padding: 20px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <h1>InmoGestión 360 — Modelo de base de datos</h1>
+  <p class="pie">PostgreSQL 17 · 12 tablas generadas por TypeORM a partir de las entidades</p>
+
+  <div id="lienzo">
+    <pre class="mermaid">
+erDiagram
+    direction LR
+
+    OFICINAS {
+        int id PK
+        varchar nombre
+        varchar canton
+        varchar ciudad
+        varchar direccion
+        varchar telefono
+        boolean activa
+    }
+
+    PROPIETARIOS {
+        int id PK
+        varchar identificacion UK
+        varchar nombres
+        varchar apellidos
+        varchar telefono
+        varchar email
+        varchar direccion
+    }
+
+    CLIENTES {
+        int id PK
+        varchar identificacion UK
+        varchar nombres
+        varchar apellidos
+        varchar telefono
+        varchar email
+    }
+
+    ARRENDATARIOS {
+        int id PK
+        varchar identificacion UK
+        varchar nombres
+        varchar apellidos
+        varchar telefono
+        varchar email
+        varchar direccion
+        varchar ocupacion
+        text referencias
+        enum estado
+    }
+
+    USUARIOS {
+        int id PK
+        varchar email UK
+        varchar passwordHash
+        varchar nombres
+        enum rol
+        boolean activo
+        int arrendatario_id FK
+    }
+
+    INMUEBLES {
+        int id PK
+        varchar referencia UK
+        enum tipo
+        numeric superficieM2
+        varchar direccion
+        varchar ciudad
+        varchar canton
+        varchar zona
+        text descripcion
+        enum disponibilidad
+        enum modalidad
+        numeric precioVenta
+        numeric precioAlquiler
+        int habitaciones
+        int banos
+        int cocinas
+        numeric parcelaM2
+        varchar urbanizacion
+        text equipamiento
+        int numeroAccesos
+        enum acondicionamiento
+        int propietarioId FK
+        int oficinaResponsableId FK
+        int oficinaLlavesId FK
+    }
+
+    IMAGENES_INMUEBLE {
+        int id PK
+        varchar url
+        varchar nombreArchivo
+        boolean esPrincipal
+        int orden
+        timestamp creadoEn
+        int inmuebleId FK
+    }
+
+    VISITAS {
+        int id PK
+        date fecha
+        time hora
+        enum estado
+        text comentario
+        int inmuebleId FK
+        int clienteId FK
+    }
+
+    CONTRATOS {
+        int id PK
+        varchar codigo UK
+        date fechaInicio
+        date fechaFin
+        numeric canonMensual
+        numeric valorGarantia
+        int diaVencimiento
+        text condiciones
+        text observaciones
+        enum estado
+        timestamp creadoEn
+        timestamp actualizadoEn
+        timestamp eliminadoEn
+        int inmuebleId FK
+        int arrendatarioId FK
+        int propietarioId FK
+        int oficinaId FK
+    }
+
+    PAGOS {
+        int id PK
+        varchar codigo UK
+        varchar periodo
+        date fechaVencimiento
+        date fechaPago
+        numeric valorMensual
+        numeric abono
+        numeric saldo
+        enum metodo
+        varchar comprobante
+        text observaciones
+        enum estado
+        timestamp creadoEn
+        int contratoId FK
+    }
+
+    GARANTIAS {
+        int id PK
+        numeric valorRecibido
+        date fechaRecepcion
+        numeric totalDescuentos
+        numeric totalDevuelto
+        numeric saldoPorDevolver
+        int contrato_id FK
+    }
+
+    MOVIMIENTOS_GARANTIA {
+        int id PK
+        enum tipo
+        numeric valor
+        date fecha
+        text motivo
+        timestamp creadoEn
+        int garantiaId FK
+    }
+
+    PROPIETARIOS ||--o{ INMUEBLES : "es dueño de"
+    OFICINAS ||--o{ INMUEBLES : "gestiona"
+    INMUEBLES ||--o{ IMAGENES_INMUEBLE : "tiene"
+    INMUEBLES ||--o{ VISITAS : "recibe"
+    CLIENTES ||--o{ VISITAS : "solicita"
+    INMUEBLES ||--o{ CONTRATOS : "se arrienda en"
+    ARRENDATARIOS ||--o{ CONTRATOS : "firma"
+    PROPIETARIOS ||--o{ CONTRATOS : "arrienda"
+    OFICINAS ||--o{ CONTRATOS : "administra"
+    CONTRATOS ||--o{ PAGOS : "genera"
+    CONTRATOS ||--o| GARANTIAS : "respalda"
+    GARANTIAS ||--o{ MOVIMIENTOS_GARANTIA : "registra"
+    ARRENDATARIOS ||--o| USUARIOS : "accede con"
+    </pre>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#fffdf8',
+        primaryTextColor: '#141414',
+        primaryBorderColor: '#141414',
+        lineColor: '#4a473e',
+        secondaryColor: '#d7ff3e',
+        fontFamily: 'Segoe UI, system-ui, sans-serif',
+        fontSize: '13px',
+      },
+    });
+  </script>
+</body>
+</html>
