@@ -27,6 +27,8 @@ import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 import { ARRENDATARIOS, CLIENTES, INMUEBLES, OFICINAS, PROPIETARIOS } from './datos.js';
 import { CONTRATOS, VISITAS } from './contratos.datos.js';
+import { generarImagenes } from './imagenes-demo.js';
+import { RUTA_PUBLICA } from '../inmuebles/imagenes.config.js';
 
 /** Fecha de referencia del seed: define qué períodos ya vencieron. */
 const HOY = new Date();
@@ -152,12 +154,20 @@ export class SeedService {
         }),
       );
 
-      // Dos fotografías de referencia por inmueble; la carga real se hace por el módulo de imágenes.
-      const base = semilla.referencia.toLowerCase();
-      await repoImg.save([
-        repoImg.create({ inmueble, url: `/uploads/inmuebles/${base}-1.jpg`, nombreArchivo: `${base}-1.jpg`, esPrincipal: true, orden: 0 }),
-        repoImg.create({ inmueble, url: `/uploads/inmuebles/${base}-2.jpg`, nombreArchivo: `${base}-2.jpg`, esPrincipal: false, orden: 1 }),
-      ]);
+      // Dos imágenes por inmueble, escritas realmente en la carpeta de subidas
+      // para que el catálogo no muestre fotografías roscas.
+      const imagenes = await generarImagenes(semilla.referencia, semilla.tipo, semilla.ciudad);
+      await repoImg.save(
+        imagenes.map((img) =>
+          repoImg.create({
+            inmueble,
+            url: `${RUTA_PUBLICA}/${img.nombreArchivo}`,
+            nombreArchivo: img.nombreArchivo,
+            esPrincipal: img.esPrincipal,
+            orden: img.orden,
+          }),
+        ),
+      );
 
       creados.push(inmueble);
     }
