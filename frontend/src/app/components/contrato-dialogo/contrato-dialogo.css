@@ -1,0 +1,60 @@
+mat-dialog-content {
+  max-height: 64vh;
+  padding-top: 6px !important;
+}
+
+.titulo-subgrupo:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.aviso-cuotas {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 2px 0 14px;
+  padding: 11px 13px;
+  background: var(--lima);
+  border: 2.5px solid var(--tinta);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.aviso-cuotas mat-icon { flex-shrink: 0; }
+
+.bloque-activacion {
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  background: var(--papel);
+  border: 2.5px solid var(--concreto-300);
+}
+.bloque-activacion .nota {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--concreto-700);
+}
+
+.acciones-dialogo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px 18px !important;
+}
+
+.separador { flex: 1 1 auto; }
+
+.resultado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 2.5px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 320px;
+}
+.resultado mat-icon { font-size: 17px; width: 17px; height: 17px; flex-shrink: 0; }
+.resultado.libre { color: var(--verde-sello); }
+.resultado.ocupado { color: var(--coral-oscuro); }

@@ -1,0 +1,104 @@
+.grafico {
+  margin: 0;
+  padding: 18px 20px 16px;
+  background: var(--blanco);
+  border: 3px solid var(--tinta);
+  box-shadow: 6px 6px 0 var(--tinta);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+figcaption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2.5px solid var(--concreto-300);
+}
+figcaption strong { font-size: 16px; display: block; }
+figcaption small { font-size: 11.5px; font-weight: 600; color: var(--concreto-500); }
+
+.leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 14px;
+}
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.muestra {
+  width: 16px;
+  height: 5px;
+  border: 1.5px solid var(--tinta);
+}
+.muestra.facturado { background: var(--concreto-300); }
+.muestra.cobrado { background: var(--lima); }
+
+.trazo { width: 100%; height: auto; display: block; }
+
+.guia {
+  stroke: var(--concreto-200);
+  stroke-width: 1.5;
+}
+
+.serie {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.serie.facturado {
+  stroke: var(--concreto-500);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+.serie.cobrado {
+  stroke: var(--tinta);
+  stroke-width: 3.5;
+}
+
+.nodo {
+  fill: var(--lima);
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+.eje {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 4px;
+}
+.eje span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--concreto-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.pie {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--concreto-700);
+}
+
+.sin-datos {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--concreto-500);
+}

@@ -1,0 +1,88 @@
+<h2 mat-dialog-title class="titulo-industrial">
+  {{ editando ? 'Editar ' + rotulo : 'Registrar ' + rotulo }}
+</h2>
+
+@if (guardando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  <form [formGroup]="formulario" class="grilla-2" novalidate>
+    <mat-form-field>
+      <mat-label>Identificación</mat-label>
+      <input matInput formControlName="identificacion" placeholder="0701234567" inputmode="numeric" />
+      <mat-hint>Cédula de 10 dígitos o RUC de 13</mat-hint>
+      @if (formulario.controls.identificacion.touched && formulario.controls.identificacion.invalid) {
+        <mat-error>Debe tener 10 dígitos (cédula) o 13 (RUC)</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Teléfono</mat-label>
+      <input matInput formControlName="telefono" placeholder="099-111-2233" />
+      @if (formulario.controls.telefono.touched && formulario.controls.telefono.invalid) {
+        <mat-error>El teléfono es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Nombres</mat-label>
+      <input matInput formControlName="nombres" placeholder="María Fernanda" />
+      @if (formulario.controls.nombres.touched && formulario.controls.nombres.invalid) {
+        <mat-error>Indique los nombres</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Apellidos</mat-label>
+      <input matInput formControlName="apellidos" placeholder="Suárez Jiménez" />
+      @if (formulario.controls.apellidos.touched && formulario.controls.apellidos.invalid) {
+        <mat-error>Indique los apellidos</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field [class.campo-completo]="!pideDireccion">
+      <mat-label>Correo electrónico</mat-label>
+      <input matInput type="email" formControlName="email" placeholder="correo@dominio.com" />
+      @if (formulario.controls.email.touched && formulario.controls.email.hasError('email')) {
+        <mat-error>El formato del correo no es válido</mat-error>
+      }
+    </mat-form-field>
+
+    @if (pideDireccion) {
+      <mat-form-field>
+        <mat-label>Dirección</mat-label>
+        <input matInput formControlName="direccion" placeholder="Cdla. Las Brisas, calle 3ra" />
+      </mat-form-field>
+    }
+
+    @if (esArrendatario) {
+      <h4 class="titulo-subgrupo">Datos del arrendatario</h4>
+
+      <mat-form-field>
+        <mat-label>Ocupación</mat-label>
+        <input matInput formControlName="ocupacion" placeholder="Docente" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="estado">
+          <mat-option value="Activo">Activo</mat-option>
+          <mat-option value="Inactivo">Inactivo</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="campo-completo">
+        <mat-label>Referencias</mat-label>
+        <textarea matInput rows="2" formControlName="referencias"
+          placeholder="Ing. Pedro Loayza — 099-123-4567 (jefe inmediato)"></textarea>
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-formulario">
+  <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button class="acento" type="button" [disabled]="guardando()" (click)="guardar()">
+    <mat-icon>save</mat-icon>
+    {{ guardando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+</mat-dialog-actions>

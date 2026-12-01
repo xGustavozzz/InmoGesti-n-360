@@ -1,0 +1,369 @@
+<div class="encabezado-pagina">
+  <div>
+    <h2 class="titulo-pagina">Catálogos</h2>
+    <p class="subtitulo-pagina">
+      Oficinas, propietarios, clientes interesados, arrendatarios y cuentas de acceso.
+      Las bajas respetan la integridad: lo que tiene historial se desactiva, no se borra.
+    </p>
+  </div>
+</div>
+
+<mat-tab-group class="pestanas">
+  <!-- ========================================================= Oficinas -->
+  <mat-tab label="Oficinas">
+    <section class="panel-brutal cuerpo-pestana">
+      <div class="barra-superior">
+        <mat-form-field class="buscador">
+          <mat-label>Buscar oficina</mat-label>
+          <input matInput [formControl]="busquedaOficinas" (keyup.enter)="buscarOficinas()" />
+          <button mat-icon-button matSuffix type="button" (click)="buscarOficinas()">
+            <mat-icon>search</mat-icon>
+          </button>
+        </mat-form-field>
+        <button mat-flat-button class="acento" type="button" (click)="nuevaOficina()">
+          <mat-icon>add_business</mat-icon> Nueva oficina
+        </button>
+      </div>
+
+      @if (oficinas.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+      <div class="tabla-desplazable">
+        <table mat-table [dataSource]="oficinas.filas()">
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Oficina</th>
+            <td mat-cell *matCellDef="let fila"><strong>{{ fila.nombre }}</strong></td>
+          </ng-container>
+          <ng-container matColumnDef="ubicacion">
+            <th mat-header-cell *matHeaderCellDef>Ubicación</th>
+            <td mat-cell *matCellDef="let fila">
+              {{ fila.canton }} ({{ fila.ciudad }})
+              <small>{{ fila.direccion }}</small>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="telefono">
+            <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.telefono }}</td>
+          </ng-container>
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let fila">
+              <span class="sello" [class]="fila.activa ? 'sello-disponible' : 'sello-vendido'">
+                {{ fila.activa ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let fila" class="columna-acciones">
+              <button mat-icon-button type="button" matTooltip="Editar" (click)="editarOficina(fila)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (esAdministrador()) {
+                <button mat-icon-button type="button" matTooltip="Eliminar o desactivar" (click)="eliminarOficina(fila)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasOficinas"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnasOficinas"></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="oficinas.total()" [pageSize]="oficinas.limite()" [pageIndex]="oficinas.pagina() - 1"
+        [pageSizeOptions]="[10, 25]" (page)="paginar(oficinas, $event)" />
+    </section>
+  </mat-tab>
+
+  <!-- ===================================================== Propietarios -->
+  <mat-tab label="Propietarios">
+    <section class="panel-brutal cuerpo-pestana">
+      <div class="barra-superior">
+        <mat-form-field class="buscador">
+          <mat-label>Buscar propietario</mat-label>
+          <input matInput [formControl]="busquedaPropietarios" (keyup.enter)="buscarPropietarios()" />
+          <button mat-icon-button matSuffix type="button" (click)="buscarPropietarios()">
+            <mat-icon>search</mat-icon>
+          </button>
+        </mat-form-field>
+        <button mat-flat-button class="acento" type="button" (click)="nuevaPersona('propietario')">
+          <mat-icon>person_add</mat-icon> Nuevo propietario
+        </button>
+      </div>
+
+      @if (propietarios.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+      <div class="tabla-desplazable">
+        <table mat-table [dataSource]="propietarios.filas()">
+          <ng-container matColumnDef="identificacion">
+            <th mat-header-cell *matHeaderCellDef>Identificación</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.identificacion }}</td>
+          </ng-container>
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let fila">
+              <strong>{{ fila.apellidos }} {{ fila.nombres }}</strong>
+              @if (fila.direccion) { <small>{{ fila.direccion }}</small> }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="contacto">
+            <th mat-header-cell *matHeaderCellDef>Contacto</th>
+            <td mat-cell *matCellDef="let fila">
+              {{ fila.telefono }}
+              @if (fila.email) { <small>{{ fila.email }}</small> }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="inmuebles">
+            <th mat-header-cell *matHeaderCellDef class="numerico">Inmuebles</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.inmueblesIds?.length ?? 0 }}</td>
+          </ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let fila" class="columna-acciones">
+              <button mat-icon-button type="button" matTooltip="Editar" (click)="editarPersona('propietario', fila)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (esAdministrador()) {
+                <button mat-icon-button type="button" matTooltip="Eliminar" (click)="eliminarPropietario(fila)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasPropietarios"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnasPropietarios"></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="propietarios.total()" [pageSize]="propietarios.limite()" [pageIndex]="propietarios.pagina() - 1"
+        [pageSizeOptions]="[10, 25, 50]" (page)="paginar(propietarios, $event)" />
+    </section>
+  </mat-tab>
+
+  <!-- ========================================================= Clientes -->
+  <mat-tab label="Clientes">
+    <section class="panel-brutal cuerpo-pestana">
+      <div class="barra-superior">
+        <mat-form-field class="buscador">
+          <mat-label>Buscar cliente</mat-label>
+          <input matInput [formControl]="busquedaClientes" (keyup.enter)="buscarClientes()" />
+          <button mat-icon-button matSuffix type="button" (click)="buscarClientes()">
+            <mat-icon>search</mat-icon>
+          </button>
+        </mat-form-field>
+        <button mat-flat-button class="acento" type="button" (click)="nuevaPersona('cliente')">
+          <mat-icon>person_add</mat-icon> Nuevo cliente
+        </button>
+      </div>
+
+      @if (clientes.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+      <div class="tabla-desplazable">
+        <table mat-table [dataSource]="clientes.filas()">
+          <ng-container matColumnDef="identificacion">
+            <th mat-header-cell *matHeaderCellDef>Identificación</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.identificacion }}</td>
+          </ng-container>
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let fila"><strong>{{ fila.apellidos }} {{ fila.nombres }}</strong></td>
+          </ng-container>
+          <ng-container matColumnDef="contacto">
+            <th mat-header-cell *matHeaderCellDef>Contacto</th>
+            <td mat-cell *matCellDef="let fila">
+              {{ fila.telefono }}
+              @if (fila.email) { <small>{{ fila.email }}</small> }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="visitas">
+            <th mat-header-cell *matHeaderCellDef class="numerico">Visitas</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.visitasIds?.length ?? 0 }}</td>
+          </ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let fila" class="columna-acciones">
+              <button mat-icon-button type="button" matTooltip="Editar" (click)="editarPersona('cliente', fila)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (esAdministrador()) {
+                <button mat-icon-button type="button" matTooltip="Eliminar" (click)="eliminarCliente(fila)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasClientes"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnasClientes"></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="clientes.total()" [pageSize]="clientes.limite()" [pageIndex]="clientes.pagina() - 1"
+        [pageSizeOptions]="[10, 25, 50]" (page)="paginar(clientes, $event)" />
+    </section>
+  </mat-tab>
+
+  <!-- ==================================================== Arrendatarios -->
+  <mat-tab label="Arrendatarios">
+    <section class="panel-brutal cuerpo-pestana">
+      <div class="barra-superior">
+        <mat-form-field class="buscador">
+          <mat-label>Buscar arrendatario</mat-label>
+          <input matInput [formControl]="busquedaArrendatarios" (keyup.enter)="buscarArrendatarios()" />
+          <button mat-icon-button matSuffix type="button" (click)="buscarArrendatarios()">
+            <mat-icon>search</mat-icon>
+          </button>
+        </mat-form-field>
+        <button mat-flat-button class="acento" type="button" (click)="nuevaPersona('arrendatario')">
+          <mat-icon>person_add</mat-icon> Nuevo arrendatario
+        </button>
+      </div>
+
+      @if (arrendatarios.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+      <div class="tabla-desplazable">
+        <table mat-table [dataSource]="arrendatarios.filas()">
+          <ng-container matColumnDef="identificacion">
+            <th mat-header-cell *matHeaderCellDef>Identificación</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.identificacion }}</td>
+          </ng-container>
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let fila"><strong>{{ fila.apellidos }} {{ fila.nombres }}</strong></td>
+          </ng-container>
+          <ng-container matColumnDef="contacto">
+            <th mat-header-cell *matHeaderCellDef>Contacto</th>
+            <td mat-cell *matCellDef="let fila">
+              {{ fila.telefono }}
+              @if (fila.email) { <small>{{ fila.email }}</small> }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="ocupacion">
+            <th mat-header-cell *matHeaderCellDef>Ocupación</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.ocupacion ?? '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let fila">
+              <span class="sello" [class]="sello(fila.estado)">{{ fila.estado }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="contratos">
+            <th mat-header-cell *matHeaderCellDef class="numerico">Contratos</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.contratosIds?.length ?? 0 }}</td>
+          </ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let fila" class="columna-acciones">
+              <button mat-icon-button type="button" matTooltip="Ver historial" (click)="verHistorial(fila)">
+                <mat-icon>history</mat-icon>
+              </button>
+              <button mat-icon-button type="button" matTooltip="Editar" (click)="editarPersona('arrendatario', fila)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (esAdministrador()) {
+                <button mat-icon-button type="button" matTooltip="Dar de baja" (click)="darDeBaja(fila)">
+                  <mat-icon>person_off</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasArrendatarios"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnasArrendatarios"></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="arrendatarios.total()" [pageSize]="arrendatarios.limite()" [pageIndex]="arrendatarios.pagina() - 1"
+        [pageSizeOptions]="[10, 25, 50]" (page)="paginar(arrendatarios, $event)" />
+
+      @if (historial().length > 0) {
+        <div class="historial">
+          <h3 class="titulo-industrial">Historial de arrendamientos</h3>
+          <ul>
+            @for (contrato of historial(); track contrato.id) {
+              <li>
+                <span class="codigo">{{ contrato.codigo }}</span>
+                <span>{{ contrato.inmueble.referencia }}</span>
+                <span class="numerico">{{ contrato.fechaInicio }} → {{ contrato.fechaFin }}</span>
+                <span class="sello" [class]="sello(contrato.estado)">{{ contrato.estado }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  </mat-tab>
+
+  <!-- ========================================================= Usuarios -->
+  @if (esAdministrador()) {
+    <mat-tab label="Cuentas de acceso">
+      <section class="panel-brutal cuerpo-pestana">
+        <div class="barra-superior">
+          <p class="nota-roles">
+            Tres roles: <strong>Administrador</strong> (acceso total), <strong>Agente</strong>
+            (gestión operativa sin usuarios ni bajas) y <strong>Arrendatario</strong>
+            (solo su portal). El permiso real lo aplica el backend en cada petición.
+          </p>
+          <button mat-flat-button class="acento" type="button" (click)="nuevoUsuario()">
+            <mat-icon>person_add</mat-icon> Nueva cuenta
+          </button>
+        </div>
+
+        @if (cargandoUsuarios()) { <mat-progress-bar mode="indeterminate" /> }
+
+        <div class="tabla-desplazable">
+          <table mat-table [dataSource]="usuarios()">
+            <ng-container matColumnDef="nombres">
+              <th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let fila"><strong>{{ fila.nombres }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Correo</th>
+              <td mat-cell *matCellDef="let fila">{{ fila.email }}</td>
+            </ng-container>
+            <ng-container matColumnDef="rol">
+              <th mat-header-cell *matHeaderCellDef>Rol</th>
+              <td mat-cell *matCellDef="let fila">
+                <span class="sello sello-reservado">{{ fila.rol }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="vinculo">
+              <th mat-header-cell *matHeaderCellDef>Ficha vinculada</th>
+              <td mat-cell *matCellDef="let fila">
+                @if (fila.arrendatario) {
+                  {{ fila.arrendatario.apellidos }} {{ fila.arrendatario.nombres }}
+                } @else { — }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let fila">
+                <span class="sello" [class]="fila.activo ? 'sello-disponible' : 'sello-vendido'">
+                  {{ fila.activo ? 'Activa' : 'Desactivada' }}
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+              <td mat-cell *matCellDef="let fila" class="columna-acciones">
+                <button mat-icon-button type="button" matTooltip="Editar" (click)="editarUsuario(fila)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                @if (fila.activo) {
+                  <button mat-icon-button type="button" matTooltip="Desactivar" (click)="desactivarUsuario(fila)">
+                    <mat-icon>lock_person</mat-icon>
+                  </button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columnasUsuarios"></tr>
+            <tr mat-row *matRowDef="let fila; columns: columnasUsuarios"></tr>
+          </table>
+        </div>
+      </section>
+    </mat-tab>
+  }
+</mat-tab-group>

@@ -1,0 +1,69 @@
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+mat-dialog-content {
+  max-height: 68vh;
+  padding: 0 !important;
+}
+
+.cuerpo-pestana { padding: 20px 24px 24px; }
+
+.definiciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 13px 20px;
+  margin: 0 0 18px;
+}
+.definiciones dt {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--concreto-500);
+  margin-bottom: 2px;
+}
+.definiciones dd { margin: 0; font-size: 13.5px; font-weight: 600; }
+
+.texto-contrato {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--papel);
+  border-left: 5px solid var(--lima);
+}
+.texto-contrato h4 { font-size: 13px; margin-bottom: 5px; }
+.texto-contrato p { margin: 0; font-size: 13px; line-height: 1.6; }
+
+.indicadores-cuenta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 11px 16px;
+  margin-bottom: 18px;
+  padding: 13px 15px;
+  background: var(--papel);
+  border: 2.5px solid var(--concreto-300);
+}
+.indicadores-cuenta div { display: flex; flex-direction: column; gap: 2px; }
+.indicadores-cuenta span {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--concreto-500);
+}
+.indicadores-cuenta strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.indicadores-cuenta div.alerta span,
+.indicadores-cuenta div.alerta strong { color: var(--coral-oscuro); }
+
+table { min-width: 720px; }
+
+mat-dialog-actions {
+  padding: 14px 24px 18px !important;
+  border-top: 2.5px solid var(--concreto-300);
+}

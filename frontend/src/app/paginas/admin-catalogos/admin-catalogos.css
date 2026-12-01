@@ -1,0 +1,78 @@
+.pestanas { background: transparent; }
+
+.cuerpo-pestana { margin-top: 18px; }
+
+.barra-superior {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-bottom: 3px solid var(--tinta);
+  background: #faf8f2;
+}
+
+.buscador { max-width: 340px; flex: 1 1 240px; }
+
+.nota-roles {
+  margin: 0;
+  flex: 1 1 320px;
+  max-width: 70ch;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--concreto-700);
+}
+
+table { min-width: 780px; }
+
+td small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--concreto-500);
+}
+
+.columna-acciones {
+  width: 140px;
+  text-align: right;
+  white-space: nowrap;
+}
+.columna-acciones .mat-mdc-icon-button {
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+}
+
+/* ------------------------------------------------------------ Historial */
+
+.historial {
+  padding: 18px 20px 20px;
+  border-top: 3px solid var(--tinta);
+  background: #faf8f2;
+}
+.historial h3 { font-size: 15px; margin-bottom: 11px; }
+.historial ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.historial li {
+  display: grid;
+  grid-template-columns: 82px 110px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 11px;
+  background: var(--blanco);
+  border: 2.5px solid var(--concreto-300);
+  font-size: 12.5px;
+}
+.historial .codigo { font-weight: 700; }
+
+@media (max-width: 680px) {
+  .historial li { grid-template-columns: 1fr auto; row-gap: 5px; }
+}

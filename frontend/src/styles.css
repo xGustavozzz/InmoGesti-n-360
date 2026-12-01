@@ -1,5 +1,11 @@
-/* You can add global styles to this file, and also import other style files */
-@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+/* =============================================================================
+   InmoGestión 360 — estilos globales
+
+   El sistema visual es el mismo de la fase 1 (neobrutalismo: bordes gruesos,
+   sombras duras sin difuminar, tipografía condensada). Angular Material se
+   reviste con esa identidad sobreescribiendo sus tokens de sistema, en lugar
+   de dejar el aspecto Material por omisión.
+   ========================================================================== */
 
 :root {
   --tinta: #141414;
@@ -15,23 +21,28 @@
   --coral: #ff5a3c;
   --coral-oscuro: #c73f23;
   --azul-plano: #3e7cff;
+  --verde-sello: #1f6f54;
+
+  --fuente-titulo: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --fuente-texto: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
 
+html, body { height: 100%; }
+
 body {
   margin: 0;
-  min-height: 100vh;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--fuente-texto);
   color: var(--tinta);
   background-color: var(--papel);
   background-image:
-    repeating-linear-gradient(0deg, rgba(20,20,20,.05) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(90deg, rgba(20,20,20,.05) 0 1px, transparent 1px 32px);
+    repeating-linear-gradient(0deg, rgba(20, 20, 20, .05) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(20, 20, 20, .05) 0 1px, transparent 1px 32px);
 }
 
-h1, h2, h3, .titulo-industrial {
-  font-family: 'Big Shoulders Display', sans-serif;
+h1, h2, h3, h4, .titulo-industrial {
+  font-family: var(--fuente-titulo);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: .5px;
@@ -39,14 +50,189 @@ h1, h2, h3, .titulo-industrial {
   margin: 0;
 }
 
-/* ---------- Panel con sombra dura (sin difuminar), estilo "recortado" ---------- */
+a { color: inherit; }
+
+/* ---------------------------------------------------------------------------
+   Tokens de Angular Material
+   ------------------------------------------------------------------------ */
+
+html {
+  /* Colores */
+  --mat-sys-primary: #141414;
+  --mat-sys-on-primary: #f3f0e8;
+  --mat-sys-primary-container: var(--lima);
+  --mat-sys-on-primary-container: #141414;
+  --mat-sys-secondary: var(--concreto-700);
+  --mat-sys-on-secondary: #fffdf8;
+  --mat-sys-tertiary: var(--verde-sello);
+  --mat-sys-on-tertiary: #fffdf8;
+  --mat-sys-error: var(--coral-oscuro);
+  --mat-sys-on-error: #fffdf8;
+  --mat-sys-error-container: #fff1ec;
+  --mat-sys-on-error-container: var(--coral-oscuro);
+
+  --mat-sys-surface: var(--blanco);
+  --mat-sys-on-surface: var(--tinta);
+  --mat-sys-on-surface-variant: var(--concreto-700);
+  --mat-sys-surface-container: var(--blanco);
+  --mat-sys-surface-container-low: var(--blanco);
+  --mat-sys-surface-container-high: var(--concreto-200);
+  --mat-sys-surface-container-highest: var(--concreto-200);
+  --mat-sys-surface-variant: var(--concreto-200);
+  --mat-sys-background: var(--papel);
+  --mat-sys-on-background: var(--tinta);
+  --mat-sys-outline: var(--tinta);
+  --mat-sys-outline-variant: var(--concreto-300);
+  --mat-sys-inverse-surface: var(--tinta);
+  --mat-sys-inverse-on-surface: var(--papel);
+
+  /* Esquinas: el lenguaje visual es recto, nada de bordes redondeados */
+  --mat-sys-corner-none: 0;
+  --mat-sys-corner-extra-small: 0;
+  --mat-sys-corner-small: 0;
+  --mat-sys-corner-medium: 0;
+  --mat-sys-corner-large: 0;
+  --mat-sys-corner-extra-large: 0;
+  --mat-sys-corner-full: 0;
+
+  /* Tipografía */
+  --mat-sys-body-large: 400 15px/1.5 var(--fuente-texto);
+  --mat-sys-body-medium: 400 14px/1.45 var(--fuente-texto);
+  --mat-sys-body-small: 400 12px/1.4 var(--fuente-texto);
+  --mat-sys-label-large: 700 13px/1.2 var(--fuente-texto);
+  --mat-sys-label-medium: 700 12px/1.2 var(--fuente-texto);
+  --mat-sys-label-small: 700 11px/1.2 var(--fuente-texto);
+  --mat-sys-title-small: 700 14px/1.3 var(--fuente-texto);
+  --mat-sys-title-medium: 700 16px/1.3 var(--fuente-texto);
+  --mat-sys-title-large: 900 20px/1.2 var(--fuente-titulo);
+  --mat-sys-headline-small: 900 26px/1.1 var(--fuente-titulo);
+  --mat-sys-headline-medium: 900 30px/1.1 var(--fuente-titulo);
+}
+
+/* Iconos: se usa Material Symbols Rounded, cargado en index.html */
+mat-icon, .mat-icon {
+  font-family: 'Material Symbols Rounded', 'Material Icons', sans-serif !important;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  font-feature-settings: 'liga';
+  line-height: 1;
+}
+
+/* Botones Material con sombra dura */
+.mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button {
+  border: 2.5px solid var(--tinta) !important;
+  box-shadow: 4px 4px 0 var(--tinta) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  transition: transform .08s, box-shadow .08s;
+}
+.mat-mdc-raised-button:hover:not([disabled]),
+.mat-mdc-unelevated-button:hover:not([disabled]),
+.mat-mdc-outlined-button:hover:not([disabled]) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--tinta) !important;
+}
+.mat-mdc-raised-button:active:not([disabled]),
+.mat-mdc-unelevated-button:active:not([disabled]),
+.mat-mdc-outlined-button:active:not([disabled]) {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--tinta) !important;
+}
+.mat-mdc-unelevated-button.acento {
+  background: var(--lima) !important;
+  color: var(--tinta) !important;
+}
+.mat-mdc-unelevated-button.peligro {
+  background: var(--coral) !important;
+  color: var(--blanco) !important;
+}
+
+/* Campos de formulario: rectos y con relleno de papel */
+.mat-mdc-form-field {
+  width: 100%;
+  --mat-form-field-container-text-font: var(--fuente-texto);
+}
+.mat-mdc-text-field-wrapper {
+  background: var(--papel) !important;
+  border: 2.5px solid var(--tinta);
+}
+.mat-mdc-form-field-focus-overlay { background: transparent !important; }
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+  box-shadow: 3px 3px 0 var(--lima-oscuro);
+}
+.mat-mdc-form-field-subscript-wrapper { font-size: 12px; }
+
+/* Tablas */
+.mat-mdc-table {
+  background: var(--blanco) !important;
+  width: 100%;
+}
+.mat-mdc-header-row {
+  background: var(--tinta);
+  height: 44px;
+}
+.mat-mdc-header-cell {
+  color: var(--papel) !important;
+  font-family: var(--fuente-texto);
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: none !important;
+}
+.mat-mdc-header-cell .mat-sort-header-arrow { color: var(--lima); }
+.mat-mdc-row { height: 46px; }
+.mat-mdc-row:nth-child(even) { background: #faf8f2; }
+.mat-mdc-row:hover { background: var(--concreto-200); }
+.mat-mdc-cell {
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--concreto-300) !important;
+}
+.mat-mdc-paginator {
+  background: var(--blanco) !important;
+  border-top: 2.5px solid var(--tinta);
+  font-family: var(--fuente-texto);
+}
+
+/* Pestañas */
+.mat-mdc-tab-header {
+  border-bottom: 3px solid var(--tinta);
+  --mat-tab-header-label-text-weight: 700;
+}
+.mat-mdc-tab .mdc-tab__text-label { text-transform: uppercase; letter-spacing: .4px; }
+
+/* Diálogos y avisos */
+.mat-mdc-dialog-surface {
+  border: 3px solid var(--tinta) !important;
+  box-shadow: 9px 9px 0 var(--tinta) !important;
+  background: var(--blanco) !important;
+}
+.aviso-exito .mdc-snackbar__surface { background: var(--verde-sello) !important; }
+.aviso-error .mdc-snackbar__surface { background: var(--coral-oscuro) !important; }
+.aviso-info .mdc-snackbar__surface { background: var(--tinta) !important; }
+.mdc-snackbar__label { color: #fffdf8 !important; font-family: var(--fuente-texto); }
+
+/* Menús y tarjetas */
+.mat-mdc-menu-panel {
+  border: 2.5px solid var(--tinta) !important;
+  box-shadow: 6px 6px 0 var(--tinta) !important;
+}
+.mat-mdc-card {
+  border: 3px solid var(--tinta);
+  box-shadow: 7px 7px 0 var(--tinta);
+  background: var(--blanco);
+}
+
+/* ---------------------------------------------------------------------------
+   Componentes propios reutilizables
+   ------------------------------------------------------------------------ */
+
 .panel-brutal {
   background: var(--blanco);
   border: 3px solid var(--tinta);
   box-shadow: 7px 7px 0 var(--tinta);
 }
 
-/* ---------- Botones "prensados": la sombra desaparece al presionar ---------- */
 .btn-brutal {
   display: inline-flex;
   align-items: center;
@@ -55,7 +241,7 @@ h1, h2, h3, .titulo-industrial {
   border: 3px solid var(--tinta);
   background: var(--blanco);
   color: var(--tinta);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--fuente-texto);
   font-weight: 700;
   font-size: 14px;
   text-transform: uppercase;
@@ -67,40 +253,43 @@ h1, h2, h3, .titulo-industrial {
 .btn-brutal:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--tinta); }
 .btn-brutal:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--tinta); }
 .btn-brutal:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--tinta); }
-
 .btn-brutal.btn-lima { background: var(--lima); }
 .btn-brutal.btn-coral { background: var(--coral); color: var(--blanco); }
 .btn-brutal.btn-tinta { background: var(--tinta); color: var(--papel); }
 .btn-brutal.btn-chico { padding: 7px 12px; font-size: 12px; box-shadow: 3px 3px 0 var(--tinta); }
 .btn-brutal.btn-chico:active { transform: translate(3px, 3px); }
 
-/* ---------- Sello de estado: insignia rotada tipo timbre de goma ---------- */
+/* Sello de estado: insignia rotada tipo timbre de goma */
 .sello {
   display: inline-block;
-  padding: 4px 12px;
+  padding: 3px 11px;
   border: 2.5px solid currentColor;
   border-radius: 999px;
-  font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  transform: rotate(-3deg);
+  letter-spacing: .8px;
+  white-space: nowrap;
+  transform: rotate(-2deg);
 }
-.sello-disponible { color: var(--lima-oscuro); }
+.sello-disponible { color: var(--verde-sello); }
 .sello-reservado { color: var(--azul-plano); }
-.sello-alquilado { color: var(--tinta); }
+.sello-alquilado { color: var(--concreto-700); }
 .sello-vendido { color: var(--coral-oscuro); }
+.sello-mantenimiento { color: #9a6b00; }
 
-/* ---------- Sello circular "360°" giratorio, insignia de marca ---------- */
+/* Sello circular de marca */
 .sello-360 {
   position: relative;
-  width: 60px; height: 60px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Big Shoulders Display', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fuente-titulo);
   font-weight: 900;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--tinta);
   background: var(--lima);
   border-radius: 50%;
@@ -109,66 +298,34 @@ h1, h2, h3, .titulo-industrial {
 .sello-360::before {
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: -7px;
   border-radius: 50%;
   border: 2px dashed var(--tinta);
   animation: girar 14s linear infinite;
 }
 @keyframes girar { to { transform: rotate(360deg); } }
 
-/* ---------- Formularios ---------- */
-.campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
-.campo label { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
-.campo input, .campo select, .campo textarea {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 15px;
-  padding: 10px;
-  border: 2.5px solid var(--tinta);
-  background: var(--papel);
-  color: var(--tinta);
+@media (prefers-reduced-motion: reduce) {
+  .sello-360::before { animation: none; }
 }
-.campo input:focus, .campo select:focus, .campo textarea:focus {
-  outline: none;
-  background: var(--blanco);
-  box-shadow: 3px 3px 0 var(--lima-oscuro);
-}
-.campo .error-campo { color: var(--coral-oscuro); font-size: 12px; font-weight: 600; }
 
-.titulo-pagina { font-size: 34px; margin-bottom: 4px; }
-.subtitulo-pagina { margin: 0 0 22px; color: var(--concreto-700); font-size: 14px; font-weight: 600; }
-
-/* ---------- Modales de formulario (compartido) ---------- */
-.fondo-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
+/* Encabezados de página */
+.titulo-pagina { font-size: 32px; margin-bottom: 4px; }
+.subtitulo-pagina {
+  margin: 0 0 20px;
+  color: var(--concreto-700);
+  font-size: 13.5px;
+  font-weight: 600;
+  max-width: 72ch;
+}
+.encabezado-pagina {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(20, 20, 20, .75);
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
 }
-.modal-formulario {
-  width: min(100%, 680px);
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  padding: 26px;
-}
-.titulo-modal { font-size: 20px; margin-bottom: 16px; }
-.scroll-formulario { overflow-y: auto; min-height: 0; }
-.grilla-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
-.campo-completo { grid-column: 1 / -1; }
-.titulo-subgrupo {
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: 13px;
-  letter-spacing: .4px;
-  border-top: 2.5px solid var(--concreto-300);
-  padding-top: 12px;
-  margin-top: 6px;
-}
-.acciones-formulario { display: flex; gap: 10px; margin-top: 18px; }
 
 .mensaje-error {
   border: 2.5px solid var(--coral);
@@ -179,13 +336,62 @@ h1, h2, h3, .titulo-industrial {
   font-size: 13px;
 }
 
-@media (max-width: 640px) {
-  .grilla-2 { grid-template-columns: 1fr; }
+.vacio {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--concreto-700);
+  font-weight: 600;
+}
+.vacio mat-icon { font-size: 40px; width: 40px; height: 40px; opacity: .45; }
+
+/* Barra de filtros compartida por las tablas del back office */
+.barra-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0 14px;
+  align-items: start;
+  padding: 16px 18px 0;
+  border-bottom: 3px solid var(--tinta);
+  background: #faf8f2;
+}
+.barra-filtros .acciones-filtros {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 18px;
 }
 
-/* ---------- Impresión (RF-09): cada reporte oculta el resto de la página ---------- */
+/* Contenedor con desplazamiento horizontal propio para tablas anchas */
+.tabla-desplazable { overflow-x: auto; }
+
+/* Formularios en diálogos */
+.campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.grilla-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.grilla-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+.campo-completo { grid-column: 1 / -1; }
+.titulo-subgrupo {
+  grid-column: 1 / -1;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 12.5px;
+  letter-spacing: .4px;
+  border-top: 2.5px solid var(--concreto-300);
+  padding-top: 12px;
+  margin: 4px 0 10px;
+}
+.acciones-formulario { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* Cifras monetarias alineadas a la derecha en las tablas */
+.numerico { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .grilla-2, .grilla-3 { grid-template-columns: 1fr; }
+  .titulo-pagina { font-size: 26px; }
+}
+
+/* Impresión: se oculta la navegación y queda solo el contenido */
 @media print {
-  .cabecera, .nav-principal, .no-imprimir { display: none !important; }
-  body.imprimir-ficha .ocultar-en-ficha { display: none !important; }
-  body.imprimir-resumen .ocultar-en-resumen { display: none !important; }
+  .cabecera, .nav-principal, .no-imprimir, .mat-mdc-paginator { display: none !important; }
+  body { background: #fff; }
+  .panel-brutal, .mat-mdc-card { box-shadow: none; }
 }

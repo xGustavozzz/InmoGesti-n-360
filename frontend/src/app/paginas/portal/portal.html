@@ -1,0 +1,161 @@
+<div class="encabezado-pagina">
+  <div>
+    <h2 class="titulo-pagina">Mi arriendo</h2>
+    <p class="subtitulo-pagina">
+      Hola, {{ usuario()?.nombres }}. Aquí puede revisar sus contratos y el estado de sus cuotas.
+      El servidor filtra la información a partir de su cuenta, de modo que solo ve lo suyo.
+    </p>
+  </div>
+  <a mat-stroked-button routerLink="/catalogo">
+    <mat-icon>apartment</mat-icon> Ver el catálogo
+  </a>
+</div>
+
+<section class="grilla-indicadores">
+  <app-tarjeta-indicador
+    rotulo="Contratos registrados" [valor]="contratos.total()" icono="description" destacada />
+  <app-tarjeta-indicador
+    rotulo="Cuotas en el plan" [valor]="pagos.total()" icono="receipt_long" />
+  <app-tarjeta-indicador
+    rotulo="Saldo pendiente"
+    [valor]="totalPorPagar() | currency: 'USD' : 'symbol-narrow' : '1.2-2'"
+    icono="account_balance_wallet"
+    nota="Suma de las cuotas visibles" />
+  <app-tarjeta-indicador
+    rotulo="Cuotas vencidas" [valor]="cuotasVencidas()" icono="running_with_errors"
+    [alerta]="cuotasVencidas() > 0"
+    [nota]="cuotasVencidas() > 0 ? 'Acérquese a la oficina para regularizar' : 'Está al día'" />
+</section>
+
+<!-- --------------------------------------------------------- Contratos -->
+<h3 class="titulo-bloque">Mis contratos</h3>
+<section class="panel-brutal">
+  @if (contratos.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+  <div class="tabla-desplazable">
+    <table mat-table [dataSource]="contratos.filas()">
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef>Contrato</th>
+        <td mat-cell *matCellDef="let fila"><strong>{{ fila.codigo }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="inmueble">
+        <th mat-header-cell *matHeaderCellDef>Inmueble</th>
+        <td mat-cell *matCellDef="let fila">
+          <strong>{{ fila.inmueble.referencia }}</strong>
+          <small>{{ fila.inmueble.direccion }}, {{ fila.inmueble.canton }}</small>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="vigencia">
+        <th mat-header-cell *matHeaderCellDef>Vigencia</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">
+          {{ fila.fechaInicio }}
+          <small>hasta {{ fila.fechaFin }}</small>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="canon">
+        <th mat-header-cell *matHeaderCellDef class="numerico">Canon mensual</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">
+          {{ fila.canonMensual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+          <small>vence el {{ fila.diaVencimiento }} de cada mes</small>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let fila">
+          <span class="sello" [class]="sello(fila.estado)">{{ fila.estado }}</span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnasContratos"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnasContratos"></tr>
+    </table>
+  </div>
+
+  @if (!contratos.cargando() && contratos.filas().length === 0) {
+    <p class="vacio">
+      <mat-icon>description</mat-icon><br />
+      Todavía no tiene contratos registrados a su nombre.
+    </p>
+  }
+</section>
+
+<!-- ------------------------------------------------------------- Cuotas -->
+<h3 class="titulo-bloque">Mis cuotas</h3>
+<section class="panel-brutal">
+  @if (pagos.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+  <div class="tabla-desplazable">
+    <table mat-table [dataSource]="pagos.filas()">
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef>Cuota</th>
+        <td mat-cell *matCellDef="let fila">{{ fila.codigo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="periodo">
+        <th mat-header-cell *matHeaderCellDef>Período</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.periodo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="vencimiento">
+        <th mat-header-cell *matHeaderCellDef>Vence</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">
+          <span [class.vencida]="estaVencida(fila.fechaVencimiento, fila.saldo)">
+            {{ fila.fechaVencimiento }}
+          </span>
+          @if (fila.fechaPago) { <small>pagado {{ fila.fechaPago }}</small> }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="valor">
+        <th mat-header-cell *matHeaderCellDef class="numerico">Valor</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">
+          {{ fila.valorMensual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="abono">
+        <th mat-header-cell *matHeaderCellDef class="numerico">Abonado</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">
+          {{ fila.abono | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+          @if (fila.metodo) { <small>{{ fila.metodo }}</small> }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="saldo">
+        <th mat-header-cell *matHeaderCellDef class="numerico">Saldo</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">
+          <strong>{{ fila.saldo | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let fila">
+          <span class="sello" [class]="sello(fila.estado)">{{ fila.estado }}</span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnasPagos"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnasPagos"></tr>
+    </table>
+  </div>
+
+  @if (!pagos.cargando() && pagos.filas().length === 0) {
+    <p class="vacio">
+      <mat-icon>receipt_long</mat-icon><br />
+      No hay cuotas registradas.
+    </p>
+  }
+
+  <mat-paginator
+    [length]="pagos.total()"
+    [pageSize]="pagos.limite()"
+    [pageIndex]="pagos.pagina() - 1"
+    [pageSizeOptions]="[10, 25, 50]"
+    showFirstLastButtons
+    (page)="paginarPagos($event)" />
+</section>

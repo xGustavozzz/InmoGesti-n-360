@@ -1,0 +1,87 @@
+<div class="pantalla">
+  <section class="lateral">
+    <span class="sello-360 grande">360°</span>
+    <h1>InmoGestión<br />360</h1>
+    <p class="lema">
+      Administración de inmuebles, contratos de arrendamiento, cobranza de cánones y
+      garantías en custodia, desde un solo lugar.
+    </p>
+
+    <ul class="lista-capacidades">
+      <li><mat-icon>home_work</mat-icon><span>Catálogo con fotografías y disponibilidad en tiempo real</span></li>
+      <li><mat-icon>description</mat-icon><span>Contratos con plan de pagos generado automáticamente</span></li>
+      <li><mat-icon>savings</mat-icon><span>Garantías con descuentos y devoluciones trazables</span></li>
+      <li><mat-icon>query_stats</mat-icon><span>Indicadores y reportes exportables a PDF y Excel</span></li>
+    </ul>
+  </section>
+
+  <section class="acceso">
+    <div class="tarjeta-acceso panel-brutal">
+      <h2>Iniciar sesión</h2>
+      <p class="indicacion">Ingrese con la cuenta que le asignó la administración.</p>
+
+      @if (enviando()) { <mat-progress-bar mode="indeterminate" /> }
+
+      @if (error()) {
+        <p class="mensaje-error" role="alert">{{ error() }}</p>
+      }
+
+      <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+        <mat-form-field>
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="username" placeholder="usuario@inmogestion360.ec" />
+          <mat-icon matSuffix>alternate_email</mat-icon>
+          @if (formulario.controls.email.touched && formulario.controls.email.hasError('required')) {
+            <mat-error>El correo es obligatorio</mat-error>
+          }
+          @if (formulario.controls.email.touched && formulario.controls.email.hasError('email')) {
+            <mat-error>El formato del correo no es válido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            [type]="verPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password" />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [attr.aria-label]="verPassword() ? 'Ocultar la contraseña' : 'Mostrar la contraseña'"
+            (click)="verPassword.set(!verPassword())">
+            <mat-icon>{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (formulario.controls.password.touched && formulario.controls.password.hasError('required')) {
+            <mat-error>La contraseña es obligatoria</mat-error>
+          }
+          @if (formulario.controls.password.touched && formulario.controls.password.hasError('minlength')) {
+            <mat-error>Debe tener al menos 6 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button class="acento ancho-completo" type="submit" [disabled]="enviando()">
+          <mat-icon>login</mat-icon>
+          {{ enviando() ? 'Verificando…' : 'Entrar' }}
+        </button>
+      </form>
+
+      <div class="cuentas-demo">
+        <h3>Cuentas de demostración</h3>
+        <p class="indicacion">Todas usan la contraseña <code>{{ passwordDemo }}</code>.</p>
+        @for (cuenta of cuentas; track cuenta.email) {
+          <button type="button" class="cuenta" (click)="usar(cuenta)">
+            <span class="sello sello-reservado">{{ cuenta.rol }}</span>
+            <span class="datos-cuenta">
+              <strong>{{ cuenta.email }}</strong>
+              <small>{{ cuenta.descripcion }}</small>
+            </span>
+            <mat-icon>east</mat-icon>
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+</div>

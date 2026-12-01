@@ -1,0 +1,125 @@
+<div class="encabezado-pagina">
+  <div>
+    <h2 class="titulo-pagina">Panel de control</h2>
+    <p class="subtitulo-pagina">
+      Hola, {{ usuario()?.nombres }}. Los indicadores se recalculan en la base de datos cada vez
+      que entra a esta pantalla, así que reflejan cualquier cambio hecho en el resto del sistema.
+      @if (generadoEn()) { <span class="marca-tiempo">Última lectura: {{ generadoEn() | date: 'dd/MM/yyyy HH:mm' }}.</span> }
+    </p>
+  </div>
+  <button mat-stroked-button type="button" (click)="recargar()" [disabled]="cargando()">
+    <mat-icon>refresh</mat-icon>
+    Actualizar
+  </button>
+</div>
+
+@if (cargando() && !indicadores()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (indicadores(); as i) {
+  <!-- ------------------------------------------------- Cartera -->
+  <h3 class="titulo-bloque">Cartera de inmuebles</h3>
+  <section class="grilla-indicadores">
+    <app-tarjeta-indicador rotulo="Inmuebles registrados" [valor]="i.inmuebles" icono="home_work" destacada />
+    <app-tarjeta-indicador rotulo="Disponibles" [valor]="i.disponibles" icono="task_alt"
+      [nota]="'De ' + i.inmuebles + ' en cartera'" />
+    <app-tarjeta-indicador rotulo="Alquilados" [valor]="i.alquilados" icono="key"
+      [nota]="'Tasa de ocupación ' + (i.tasa_ocupacion | number: '1.0-2') + '%'" />
+    <app-tarjeta-indicador rotulo="Publicados en venta" [valor]="i.en_venta" icono="sell" />
+    <app-tarjeta-indicador rotulo="Publicados en alquiler" [valor]="i.en_alquiler" icono="vpn_key" />
+    <app-tarjeta-indicador rotulo="Visitas programadas" [valor]="i.visitas_proximas" icono="event_upcoming"
+      [nota]="i.visitas + ' visitas en el historial'" />
+  </section>
+
+  <!-- ------------------------------------------- Contratos y dinero -->
+  <h3 class="titulo-bloque">Contratos y cobranza</h3>
+  <section class="grilla-indicadores">
+    <app-tarjeta-indicador rotulo="Contratos activos" [valor]="i.contratos_activos" icono="description"
+      [nota]="i.contratos + ' contratos en total'" destacada />
+    <app-tarjeta-indicador rotulo="Vencen en 30 días" [valor]="i.contratos_por_vencer" icono="hourglass_bottom"
+      [alerta]="i.contratos_por_vencer > 0" nota="Requieren renovación o cierre" />
+    <app-tarjeta-indicador rotulo="Canon mensual vigente"
+      [valor]="i.canon_mensual_vigente | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="account_balance"
+      nota="Suma de los contratos activos" />
+    <app-tarjeta-indicador [rotulo]="'Cobrado en ' + i.periodo_actual"
+      [valor]="i.cobrado_mes_actual | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="payments"
+      [nota]="'Facturado ' + (i.facturado_mes_actual | currency: 'USD' : 'symbol-narrow' : '1.0-0')" />
+    <app-tarjeta-indicador rotulo="Cartera vencida"
+      [valor]="i.cartera_vencida | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="running_with_errors"
+      [alerta]="i.cartera_vencida > 0" [nota]="i.cuotas_vencidas + ' cuotas con saldo vencido'" />
+    <app-tarjeta-indicador rotulo="Garantías en custodia"
+      [valor]="i.garantias_en_custodia | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="savings"
+      nota="Pendientes de devolver" />
+  </section>
+
+  <!-- --------------------------------------------- Avance de cobranza -->
+  <section class="panel-brutal bloque-cobranza">
+    <div class="texto-cobranza">
+      <h3 class="titulo-industrial">Cobranza de {{ i.periodo_actual }}</h3>
+      <p>
+        Se ha cobrado <strong>{{ i.cobrado_mes_actual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+        de <strong>{{ i.facturado_mes_actual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong> facturados.
+      </p>
+    </div>
+    <div class="medidor">
+      <div class="carril-medidor">
+        <div class="relleno-medidor" [style.width.%]="avanceCobranza()"></div>
+      </div>
+      <strong class="porcentaje-medidor">{{ avanceCobranza() | number: '1.0-2' }}%</strong>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------- Gráficos -->
+  @if (graficos(); as g) {
+    <h3 class="titulo-bloque">Distribución de la cartera</h3>
+    <section class="grilla-graficos">
+      <app-grafico-barras titulo="Inmuebles por ciudad" subtitulo="Cobertura geográfica de la cartera"
+        [datos]="g.porCiudad" />
+      <app-grafico-dona titulo="Inmuebles por tipo" subtitulo="Composición del catálogo" unidad="inmuebles"
+        [datos]="g.porTipo" />
+      <app-grafico-dona titulo="Visitas por estado" subtitulo="Resultado de la gestión comercial" unidad="visitas"
+        [datos]="g.visitasPorEstado" />
+      <app-grafico-barras titulo="Contratos por estado" subtitulo="Situación del portafolio contractual"
+        [datos]="g.contratosPorEstado" />
+      <app-grafico-barras titulo="Contratos activos por oficina" subtitulo="Carga de trabajo de cada sucursal"
+        [datos]="g.porOficina" />
+      <div class="grafico-ancho">
+        <app-grafico-lineas titulo="Ingresos de los últimos meses"
+          subtitulo="Facturado frente a cobrado, por período" [datos]="g.ingresosMensuales" />
+      </div>
+    </section>
+  }
+
+  <!-- ------------------------------------------ Contratos por vencer -->
+  <h3 class="titulo-bloque">Próximos vencimientos</h3>
+  <section class="panel-brutal bloque-vencimientos">
+    @if (porVencer().length === 0) {
+      <p class="vacio">
+        <mat-icon>event_available</mat-icon><br />
+        Ningún contrato activo vence en los próximos 30 días.
+      </p>
+    } @else {
+      <ul class="lista-vencimientos">
+        @for (contrato of porVencer(); track contrato.id) {
+          <li>
+            <span class="codigo">{{ contrato.codigo }}</span>
+            <span class="detalle">
+              <strong>{{ contrato.inmueble.referencia }}</strong>
+              <small>{{ contrato.arrendatario.nombres }} {{ contrato.arrendatario.apellidos }}</small>
+            </span>
+            <span class="canon">{{ contrato.canonMensual | currency: 'USD' : 'symbol-narrow' : '1.0-0' }}</span>
+            <span class="cuenta-atras" [class.urgente]="diasRestantes(contrato.fechaFin) <= 15">
+              {{ diasRestantes(contrato.fechaFin) }} días
+            </span>
+            <span class="fecha">{{ contrato.fechaFin }}</span>
+          </li>
+        }
+      </ul>
+      <a mat-stroked-button routerLink="/contratos" class="enlace-seccion">
+        <mat-icon>open_in_new</mat-icon>
+        Gestionar contratos
+      </a>
+    }
+  </section>
+}

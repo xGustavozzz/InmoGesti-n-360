@@ -1,0 +1,167 @@
+@if (contrato(); as c) {
+  <h2 mat-dialog-title class="titulo-industrial">
+    Contrato {{ c.codigo }}
+    <span class="sello" [class]="sello(c.estado)">{{ c.estado }}</span>
+  </h2>
+} @else {
+  <h2 mat-dialog-title class="titulo-industrial">Contrato</h2>
+}
+
+@if (cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  @if (contrato(); as c) {
+    <mat-tab-group>
+      <!-- --------------------------------------------- Condiciones -->
+      <mat-tab label="Condiciones">
+        <div class="cuerpo-pestana">
+          <dl class="definiciones">
+            <div><dt>Inmueble</dt><dd>{{ c.inmueble.referencia }} — {{ c.inmueble.direccion }}</dd></div>
+            <div><dt>Tipo</dt><dd>{{ c.inmueble.tipo }}, {{ c.inmueble.zona }} ({{ c.inmueble.canton }})</dd></div>
+            <div><dt>Arrendatario</dt><dd>{{ c.arrendatario.nombres }} {{ c.arrendatario.apellidos }}</dd></div>
+            <div><dt>Identificación</dt><dd>{{ c.arrendatario.identificacion }} · {{ c.arrendatario.telefono }}</dd></div>
+            <div><dt>Propietario</dt><dd>{{ c.propietario.nombres }} {{ c.propietario.apellidos }}</dd></div>
+            <div><dt>Oficina</dt><dd>{{ c.oficina.nombre }}</dd></div>
+            <div><dt>Vigencia</dt><dd>{{ c.fechaInicio }} → {{ c.fechaFin }}</dd></div>
+            <div><dt>Canon mensual</dt><dd>{{ c.canonMensual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+            <div><dt>Día de vencimiento</dt><dd>{{ c.diaVencimiento }} de cada mes</dd></div>
+            <div><dt>Garantía pactada</dt><dd>{{ c.valorGarantia | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          </dl>
+
+          @if (c.condiciones) {
+            <div class="texto-contrato">
+              <h4 class="titulo-industrial">Condiciones</h4>
+              <p>{{ c.condiciones }}</p>
+            </div>
+          }
+          @if (c.observaciones) {
+            <div class="texto-contrato">
+              <h4 class="titulo-industrial">Observaciones</h4>
+              <p>{{ c.observaciones }}</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- ------------------------------------------------- Cuotas -->
+      <mat-tab [label]="'Cuotas (' + (c.pagos?.length ?? 0) + ')'">
+        <div class="cuerpo-pestana">
+          @if (estadoCuenta(); as e) {
+            <div class="indicadores-cuenta">
+              <div><span>Facturado</span><strong>{{ e.totalFacturado | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong></div>
+              <div><span>Cobrado</span><strong>{{ e.totalCobrado | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong></div>
+              <div><span>Saldo</span><strong>{{ e.saldoTotal | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong></div>
+              <div [class.alerta]="e.cuotasEnMora > 0">
+                <span>En mora</span>
+                <strong>{{ e.cuotasEnMora }} cuota(s) · {{ e.montoEnMora | currency: 'USD' : 'symbol-narrow' : '1.0-0' }}</strong>
+              </div>
+              <div><span>Avance</span><strong>{{ e.porcentajeCobrado | number: '1.0-2' }}%</strong></div>
+            </div>
+          }
+
+          @if ((c.pagos?.length ?? 0) === 0) {
+            <p class="vacio"><mat-icon>receipt_long</mat-icon><br />Este contrato no tiene cuotas registradas.</p>
+          } @else {
+            <div class="tabla-desplazable">
+              <table mat-table [dataSource]="c.pagos ?? []">
+                <ng-container matColumnDef="codigo">
+                  <th mat-header-cell *matHeaderCellDef>Cuota</th>
+                  <td mat-cell *matCellDef="let p">{{ p.codigo }}</td>
+                </ng-container>
+                <ng-container matColumnDef="periodo">
+                  <th mat-header-cell *matHeaderCellDef>Período</th>
+                  <td mat-cell *matCellDef="let p">{{ p.periodo }}</td>
+                </ng-container>
+                <ng-container matColumnDef="vencimiento">
+                  <th mat-header-cell *matHeaderCellDef>Vence</th>
+                  <td mat-cell *matCellDef="let p" class="numerico">{{ p.fechaVencimiento }}</td>
+                </ng-container>
+                <ng-container matColumnDef="valor">
+                  <th mat-header-cell *matHeaderCellDef class="numerico">Valor</th>
+                  <td mat-cell *matCellDef="let p" class="numerico">
+                    {{ p.valorMensual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="abono">
+                  <th mat-header-cell *matHeaderCellDef class="numerico">Abonado</th>
+                  <td mat-cell *matCellDef="let p" class="numerico">
+                    {{ p.abono | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="saldo">
+                  <th mat-header-cell *matHeaderCellDef class="numerico">Saldo</th>
+                  <td mat-cell *matCellDef="let p" class="numerico">
+                    {{ p.saldo | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="estado">
+                  <th mat-header-cell *matHeaderCellDef>Estado</th>
+                  <td mat-cell *matCellDef="let p">
+                    <span class="sello" [class]="sello(p.estado)">{{ p.estado }}</span>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnasPagos"></tr>
+                <tr mat-row *matRowDef="let fila; columns: columnasPagos"></tr>
+              </table>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- ----------------------------------------------- Garantía -->
+      <mat-tab label="Garantía">
+        <div class="cuerpo-pestana">
+          @if (garantia(); as g) {
+            <div class="indicadores-cuenta">
+              <div><span>Recibido</span><strong>{{ g.valorRecibido | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong></div>
+              <div><span>Descuentos</span><strong>{{ g.totalDescuentos | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong></div>
+              <div><span>Devuelto</span><strong>{{ g.totalDevuelto | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong></div>
+              <div><span>En custodia</span><strong>{{ g.saldoPorDevolver | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong></div>
+              <div><span>Recibida el</span><strong>{{ g.fechaRecepcion }}</strong></div>
+            </div>
+
+            @if ((g.movimientos?.length ?? 0) === 0) {
+              <p class="vacio"><mat-icon>savings</mat-icon><br />Sin movimientos registrados.</p>
+            } @else {
+              <table mat-table [dataSource]="g.movimientos ?? []">
+                <ng-container matColumnDef="tipo">
+                  <th mat-header-cell *matHeaderCellDef>Movimiento</th>
+                  <td mat-cell *matCellDef="let m"><strong>{{ m.tipo }}</strong></td>
+                </ng-container>
+                <ng-container matColumnDef="fecha">
+                  <th mat-header-cell *matHeaderCellDef>Fecha</th>
+                  <td mat-cell *matCellDef="let m" class="numerico">{{ m.fecha }}</td>
+                </ng-container>
+                <ng-container matColumnDef="valor">
+                  <th mat-header-cell *matHeaderCellDef class="numerico">Valor</th>
+                  <td mat-cell *matCellDef="let m" class="numerico">
+                    {{ m.valor | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="motivo">
+                  <th mat-header-cell *matHeaderCellDef>Motivo</th>
+                  <td mat-cell *matCellDef="let m">{{ m.motivo ?? '—' }}</td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnasMovimientos"></tr>
+                <tr mat-row *matRowDef="let fila; columns: columnasMovimientos"></tr>
+              </table>
+            }
+          } @else {
+            <p class="vacio">
+              <mat-icon>money_off</mat-icon><br />
+              Este contrato no tiene garantía registrada.
+            </p>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-formulario">
+  <button mat-stroked-button type="button" [disabled]="descargando()" (click)="descargarEstadoCuenta()">
+    <mat-icon>picture_as_pdf</mat-icon>
+    {{ descargando() ? 'Generando…' : 'Estado de cuenta en PDF' }}
+  </button>
+  <button mat-flat-button class="acento" type="button" (click)="cerrar()">Cerrar</button>
+</mat-dialog-actions>

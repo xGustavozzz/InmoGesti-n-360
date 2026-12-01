@@ -1,0 +1,148 @@
+<h2 mat-dialog-title class="titulo-industrial">
+  {{ editando ? 'Editar contrato' : 'Nuevo contrato de arrendamiento' }}
+</h2>
+
+@if (guardando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  <form [formGroup]="formulario" class="grilla-2" novalidate>
+    <h4 class="titulo-subgrupo">Partes</h4>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Inmueble</mat-label>
+      <mat-select formControlName="inmuebleId" (selectionChange)="alElegirInmueble($event.value)">
+        @for (inmueble of inmuebles(); track inmueble.id) {
+          <mat-option [value]="inmueble.id">
+            {{ inmueble.referencia }} — {{ inmueble.tipo }}, {{ inmueble.zona }}
+            @if (inmueble.precioAlquiler) { · canon publicado ${{ inmueble.precioAlquiler }} }
+            ({{ inmueble.disponibilidad }})
+          </mat-option>
+        }
+      </mat-select>
+      @if (formulario.controls.inmuebleId.touched && formulario.controls.inmuebleId.invalid) {
+        <mat-error>Seleccione el inmueble a arrendar</mat-error>
+      }
+      @if (editando) { <mat-hint>El inmueble de un contrato existente no se cambia</mat-hint> }
+    </mat-form-field>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Arrendatario</mat-label>
+      <mat-select formControlName="arrendatarioId">
+        @for (arrendatario of arrendatarios(); track arrendatario.id) {
+          <mat-option [value]="arrendatario.id">
+            {{ arrendatario.apellidos }} {{ arrendatario.nombres }} — {{ arrendatario.identificacion }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (formulario.controls.arrendatarioId.touched && formulario.controls.arrendatarioId.invalid) {
+        <mat-error>Seleccione el arrendatario</mat-error>
+      }
+    </mat-form-field>
+
+    <h4 class="titulo-subgrupo">Vigencia y condiciones económicas</h4>
+
+    <mat-form-field>
+      <mat-label>Fecha de inicio</mat-label>
+      <input matInput type="date" formControlName="fechaInicio" />
+      @if (formulario.controls.fechaInicio.touched && formulario.controls.fechaInicio.invalid) {
+        <mat-error>Indique la fecha de inicio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Fecha de fin</mat-label>
+      <input matInput type="date" formControlName="fechaFin" />
+      @if (formulario.controls.fechaFin.hasError('posterior')) {
+        <mat-error>La fecha de fin debe ser posterior a la de inicio</mat-error>
+      } @else if (formulario.controls.fechaFin.touched && formulario.controls.fechaFin.invalid) {
+        <mat-error>Indique la fecha de fin</mat-error>
+      }
+      @if (editando) { <mat-hint>Solo puede extenderse</mat-hint> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Canon mensual pactado</mat-label>
+      <input matInput type="number" min="1" formControlName="canonMensual" />
+      <span matTextPrefix>$&nbsp;</span>
+      @if (formulario.controls.canonMensual.touched && formulario.controls.canonMensual.invalid) {
+        <mat-error>El canon debe ser mayor que cero</mat-error>
+      }
+      @if (!editando) { <mat-hint>Queda fijo aunque luego cambie el precio publicado</mat-hint> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Valor de la garantía</mat-label>
+      <input matInput type="number" min="0" formControlName="valorGarantia" />
+      <span matTextPrefix>$&nbsp;</span>
+      @if (!editando) { <mat-hint>Si lo deja vacío se toma un canon</mat-hint> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Día de vencimiento</mat-label>
+      <input matInput type="number" min="1" max="28" formControlName="diaVencimiento" />
+      <mat-hint>Día del mes en que vence cada cuota (1 a 28)</mat-hint>
+      @if (formulario.controls.diaVencimiento.touched && formulario.controls.diaVencimiento.invalid) {
+        <mat-error>Indique un día entre 1 y 28</mat-error>
+      }
+    </mat-form-field>
+
+    @if (!editando && cuotasPrevistas() > 0) {
+      <div class="aviso-cuotas campo-completo">
+        <mat-icon>receipt_long</mat-icon>
+        <span>
+          Con estas fechas se generarán <strong>{{ cuotasPrevistas() }} cuotas mensuales</strong>
+          en una sola transacción, junto con la garantía y su movimiento de recepción.
+        </span>
+      </div>
+    }
+
+    <h4 class="titulo-subgrupo">Texto del contrato</h4>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Condiciones</mat-label>
+      <textarea matInput rows="2" formControlName="condiciones"
+        placeholder="Incluye alícuota de condominio. Prohibido subarrendar."></textarea>
+    </mat-form-field>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput rows="2" formControlName="observaciones"
+        placeholder="El arrendatario entrega dos cheques posfechados."></textarea>
+    </mat-form-field>
+
+    @if (!editando) {
+      <div class="campo-completo bloque-activacion">
+        <mat-checkbox formControlName="activarAhora">
+          Activar el contrato al guardarlo
+        </mat-checkbox>
+        <p class="nota">
+          Si lo activa, el inmueble pasará de inmediato a <strong>Alquilado</strong>.
+          Si no, el contrato queda <strong>Pendiente</strong> hasta que se firme.
+        </p>
+      </div>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-dialogo">
+  @if (!editando) {
+    <button mat-stroked-button type="button" [disabled]="verificando()" (click)="verificar()">
+      <mat-icon>event_available</mat-icon>
+      {{ verificando() ? 'Verificando…' : 'Verificar disponibilidad' }}
+    </button>
+  }
+
+  @if (disponibilidad(); as d) {
+    <span class="resultado" [class.libre]="d.disponible" [class.ocupado]="!d.disponible">
+      <mat-icon>{{ d.disponible ? 'check_circle' : 'cancel' }}</mat-icon>
+      {{ d.disponible ? 'Disponible en ese rango' : d.motivos[0] }}
+    </span>
+  }
+
+  <span class="separador"></span>
+  <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button class="acento" type="button" [disabled]="guardando()" (click)="guardar()">
+    <mat-icon>save</mat-icon>
+    {{ guardando() ? 'Guardando…' : 'Guardar contrato' }}
+  </button>
+</mat-dialog-actions>

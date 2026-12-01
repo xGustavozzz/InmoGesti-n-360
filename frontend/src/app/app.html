@@ -1,21 +1,54 @@
-<header class="cabecera">
-  <div class="marca">
-    <span class="sello-360">360°</span>
-    <div>
-      <h1>InmoGestión</h1>
-      <p class="eslogan">Plataforma de administración inmobiliaria</p>
+@if (autenticado()) {
+  <header class="cabecera">
+    <button type="button" class="marca" (click)="irAlInicio()">
+      <span class="sello-360">360°</span>
+      <span class="texto-marca">
+        <strong class="titulo-industrial">InmoGestión</strong>
+        <small>Gestión inmobiliaria integral</small>
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="boton-hamburguesa"
+      [attr.aria-expanded]="menuAbierto()"
+      aria-label="Abrir el menú de navegación"
+      (click)="alternarMenu()">
+      <mat-icon>{{ menuAbierto() ? 'close' : 'menu' }}</mat-icon>
+    </button>
+
+    <nav class="nav-principal" [class.abierto]="menuAbierto()">
+      @for (enlace of enlaces(); track enlace.ruta) {
+        <a
+          [routerLink]="enlace.ruta"
+          routerLinkActive="activo"
+          (click)="cerrarMenu()">
+          <mat-icon>{{ enlace.icono }}</mat-icon>
+          <span>{{ enlace.etiqueta }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="bloque-sesion">
+      <button type="button" class="avatar" [matMenuTriggerFor]="menuUsuario" aria-label="Opciones de la cuenta">
+        {{ iniciales() }}
+      </button>
+      <mat-menu #menuUsuario="matMenu">
+        <div class="ficha-usuario">
+          <strong>{{ usuario()?.nombres }}</strong>
+          <span>{{ usuario()?.email }}</span>
+          <span class="sello sello-reservado">{{ usuario()?.rol }}</span>
+        </div>
+        <mat-divider />
+        <button mat-menu-item type="button" (click)="salir()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
     </div>
-  </div>
+  </header>
+}
 
-  <nav class="nav-principal">
-    <a routerLink="/dashboard" routerLinkActive="activo">Dashboard</a>
-    <a routerLink="/catalogo" routerLinkActive="activo">Catálogo</a>
-    <a routerLink="/mantenimiento" routerLinkActive="activo">Mantenimiento</a>
-    <a routerLink="/visitas" routerLinkActive="activo">Visitas</a>
-    <a routerLink="/reportes" routerLinkActive="activo">Reportes</a>
-  </nav>
-</header>
-
-<main class="contenido">
+<main class="contenido" [class.sin-cabecera]="!autenticado()">
   <router-outlet />
 </main>

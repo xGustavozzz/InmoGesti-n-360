@@ -1,0 +1,228 @@
+<div class="encabezado-pagina">
+  <div>
+    <h2 class="titulo-pagina">Pagos y garantías</h2>
+    <p class="subtitulo-pagina">
+      Cobranza de los cánones mensuales y control de las garantías en custodia. El estado de
+      cada cuota se deriva de su saldo en el servidor: nunca se envía desde el cliente.
+    </p>
+  </div>
+  @if (esAdministrador()) {
+    <button mat-stroked-button type="button" (click)="actualizarVencidas()">
+      <mat-icon>update</mat-icon> Actualizar vencidas
+    </button>
+  }
+</div>
+
+<mat-tab-group class="pestanas">
+  <!-- ============================================================ Cuotas -->
+  <mat-tab label="Cuotas de arriendo">
+    <section class="panel-brutal cuerpo-pestana">
+      <form [formGroup]="filtros" (ngSubmit)="aplicar()" class="barra-filtros">
+        <mat-form-field>
+          <mat-label>Buscar</mat-label>
+          <input matInput formControlName="buscar" placeholder="Cuota, contrato o comprobante" />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Estado</mat-label>
+          <mat-select formControlName="estado">
+            <mat-option value="">Todos</mat-option>
+            @for (estado of estados; track estado) { <mat-option [value]="estado">{{ estado }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Período</mat-label>
+          <input matInput formControlName="periodo" placeholder="2026-11" />
+          <mat-hint>Formato AAAA-MM</mat-hint>
+        </mat-form-field>
+
+        <div class="acciones-filtros">
+          <mat-checkbox formControlName="soloMora">Solo en mora</mat-checkbox>
+          <button mat-flat-button class="acento" type="submit"><mat-icon>search</mat-icon> Filtrar</button>
+          <button mat-stroked-button type="button" (click)="limpiar()"><mat-icon>backspace</mat-icon> Limpiar</button>
+        </div>
+      </form>
+
+      @if (lista.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+      <div class="tabla-desplazable">
+        <table mat-table [dataSource]="lista.filas()" matSort (matSortChange)="ordenar($event)">
+          <ng-container matColumnDef="codigo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="codigo">Cuota</th>
+            <td mat-cell *matCellDef="let fila"><strong>{{ fila.codigo }}</strong></td>
+          </ng-container>
+
+          <ng-container matColumnDef="contrato">
+            <th mat-header-cell *matHeaderCellDef>Contrato</th>
+            <td mat-cell *matCellDef="let fila">
+              {{ fila.contrato?.codigo }}
+              <small>{{ fila.contrato?.inmueble?.referencia }}</small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="arrendatario">
+            <th mat-header-cell *matHeaderCellDef>Arrendatario</th>
+            <td mat-cell *matCellDef="let fila">
+              <span class="nombre">
+                {{ fila.contrato?.arrendatario?.nombres }} {{ fila.contrato?.arrendatario?.apellidos }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="periodo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="periodo">Período</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.periodo }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="vencimiento">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="fechaVencimiento">Vence</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">
+              {{ fila.fechaVencimiento }}
+              @if (fila.fechaPago) { <small>pagado {{ fila.fechaPago }}</small> }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="valores">
+            <th mat-header-cell *matHeaderCellDef class="numerico">Valor / abonado / saldo</th>
+            <td mat-cell *matCellDef="let fila" class="numerico">
+              {{ fila.valorMensual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+              <small>
+                {{ fila.abono | currency: 'USD' : 'symbol-narrow' : '1.2-2' }} ·
+                saldo {{ fila.saldo | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+              </small>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="estado">Estado</th>
+            <td mat-cell *matCellDef="let fila">
+              <span class="sello" [class]="sello(fila.estado)">{{ fila.estado }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+            <td mat-cell *matCellDef="let fila" class="columna-acciones">
+              @if (fila.saldo > 0) {
+                <button mat-flat-button class="acento boton-cobrar" type="button" (click)="registrar(fila)">
+                  <mat-icon>payments</mat-icon> Abonar
+                </button>
+              } @else {
+                <span class="pagada">
+                  <mat-icon>check_circle</mat-icon> Pagada
+                </span>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+        </table>
+      </div>
+
+      @if (!lista.cargando() && lista.filas().length === 0) {
+        <p class="vacio">
+          <mat-icon>receipt_long</mat-icon><br />
+          No hay cuotas que coincidan con los filtros aplicados.
+        </p>
+      }
+
+      <mat-paginator
+        [length]="lista.total()"
+        [pageSize]="lista.limite()"
+        [pageIndex]="lista.pagina() - 1"
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        showFirstLastButtons
+        (page)="paginar($event)" />
+    </section>
+  </mat-tab>
+
+  <!-- ========================================================= Garantías -->
+  <mat-tab label="Garantías en custodia">
+    <section class="cuerpo-pestana">
+      @if (resumenGarantias(); as r) {
+        <div class="grilla-indicadores">
+          <app-tarjeta-indicador rotulo="Garantías registradas" [valor]="r.garantias" icono="savings" />
+          <app-tarjeta-indicador rotulo="Total recibido"
+            [valor]="r.totalRecibido | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="south_west" />
+          <app-tarjeta-indicador rotulo="Total descontado"
+            [valor]="r.totalDescuentos | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="content_cut" />
+          <app-tarjeta-indicador rotulo="Total devuelto"
+            [valor]="r.totalDevuelto | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="north_east" />
+          <app-tarjeta-indicador rotulo="Saldo en custodia"
+            [valor]="r.saldoEnCustodia | currency: 'USD' : 'symbol-narrow' : '1.0-0'" icono="lock" destacada />
+        </div>
+      }
+
+      <div class="panel-brutal">
+        <div class="tabla-desplazable">
+          <table mat-table [dataSource]="garantias()">
+            <ng-container matColumnDef="contrato">
+              <th mat-header-cell *matHeaderCellDef>Contrato</th>
+              <td mat-cell *matCellDef="let fila">
+                <strong>{{ fila.contrato?.codigo }}</strong>
+                <small>{{ fila.contrato?.estado }}</small>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="inmueble">
+              <th mat-header-cell *matHeaderCellDef>Inmueble</th>
+              <td mat-cell *matCellDef="let fila">
+                {{ fila.contrato?.inmueble?.referencia }}
+                <small>
+                  {{ fila.contrato?.arrendatario?.nombres }} {{ fila.contrato?.arrendatario?.apellidos }}
+                </small>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="recibido">
+              <th mat-header-cell *matHeaderCellDef class="numerico">Recibido</th>
+              <td mat-cell *matCellDef="let fila" class="numerico">
+                {{ fila.valorRecibido | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="descuentos">
+              <th mat-header-cell *matHeaderCellDef class="numerico">Descuentos</th>
+              <td mat-cell *matCellDef="let fila" class="numerico">
+                {{ fila.totalDescuentos | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="devuelto">
+              <th mat-header-cell *matHeaderCellDef class="numerico">Devuelto</th>
+              <td mat-cell *matCellDef="let fila" class="numerico">
+                {{ fila.totalDevuelto | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="custodia">
+              <th mat-header-cell *matHeaderCellDef class="numerico">En custodia</th>
+              <td mat-cell *matCellDef="let fila" class="numerico">
+                <strong>{{ fila.saldoPorDevolver | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+              <td mat-cell *matCellDef="let fila" class="columna-acciones">
+                <button mat-stroked-button type="button" (click)="verGarantia(fila)">
+                  <mat-icon>receipt</mat-icon> Movimientos
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnasGarantias"></tr>
+            <tr mat-row *matRowDef="let fila; columns: columnasGarantias"></tr>
+          </table>
+        </div>
+
+        @if (garantias().length === 0) {
+          <p class="vacio"><mat-icon>savings</mat-icon><br />No hay garantías registradas.</p>
+        }
+      </div>
+    </section>
+  </mat-tab>
+</mat-tab-group>

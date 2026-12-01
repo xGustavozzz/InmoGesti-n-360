@@ -1,0 +1,127 @@
+<div class="encabezado-pagina">
+  <div>
+    <h2 class="titulo-pagina">Agenda de visitas</h2>
+    <p class="subtitulo-pagina">
+      Programación, reprogramación y cancelación de visitas. El servidor impide dos visitas al
+      mismo inmueble en la misma fecha y hora, salvo que la anterior esté cancelada.
+    </p>
+  </div>
+  <button mat-flat-button class="acento" type="button" (click)="nueva()">
+    <mat-icon>event</mat-icon> Agendar visita
+  </button>
+</div>
+
+<section class="panel-brutal">
+  <form [formGroup]="filtros" (ngSubmit)="aplicar()" class="barra-filtros">
+    <mat-form-field>
+      <mat-label>Estado</mat-label>
+      <mat-select formControlName="estado">
+        <mat-option value="">Todos</mat-option>
+        @for (estado of estados; track estado) { <mat-option [value]="estado">{{ estado }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Desde</mat-label>
+      <input matInput type="date" formControlName="desde" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Hasta</mat-label>
+      <input matInput type="date" formControlName="hasta" />
+    </mat-form-field>
+
+    <div class="acciones-filtros">
+      <button mat-flat-button class="acento" type="submit"><mat-icon>search</mat-icon> Filtrar</button>
+      <button mat-stroked-button type="button" (click)="limpiar()"><mat-icon>backspace</mat-icon> Limpiar</button>
+    </div>
+  </form>
+
+  @if (lista.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+  <div class="tabla-desplazable">
+    <table mat-table [dataSource]="lista.filas()" matSort (matSortChange)="ordenar($event)">
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="fecha">Fecha</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.fecha }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="hora">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="hora">Hora</th>
+        <td mat-cell *matCellDef="let fila" class="numerico">{{ fila.hora.slice(0, 5) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="inmueble">
+        <th mat-header-cell *matHeaderCellDef>Inmueble</th>
+        <td mat-cell *matCellDef="let fila">
+          <strong>{{ fila.inmueble.referencia }}</strong>
+          <small>{{ fila.inmueble.tipo }} · {{ fila.inmueble.zona }}</small>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef>Cliente</th>
+        <td mat-cell *matCellDef="let fila">
+          {{ fila.cliente.nombres }} {{ fila.cliente.apellidos }}
+          <small>{{ fila.cliente.telefono }}</small>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="estado">Estado</th>
+        <td mat-cell *matCellDef="let fila">
+          <span class="sello" [class]="sello(fila.estado)">{{ fila.estado }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="comentario">
+        <th mat-header-cell *matHeaderCellDef>Observación</th>
+        <td mat-cell *matCellDef="let fila">
+          <span class="comentario" [title]="fila.comentario ?? ''">{{ fila.comentario ?? '—' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="columna-acciones">Acciones</th>
+        <td mat-cell *matCellDef="let fila" class="columna-acciones">
+          @if (puedeCambiar(fila)) {
+            <button mat-icon-button type="button" matTooltip="Marcar como realizada" (click)="marcar(fila, 'Realizada')">
+              <mat-icon>task_alt</mat-icon>
+            </button>
+            <button mat-icon-button type="button" matTooltip="Reprogramar" (click)="reprogramar(fila)">
+              <mat-icon>edit_calendar</mat-icon>
+            </button>
+            <button mat-icon-button type="button" matTooltip="Cancelar" (click)="cancelar(fila)">
+              <mat-icon>event_busy</mat-icon>
+            </button>
+          } @else {
+            <span class="cerrada">Cerrada</span>
+          }
+          @if (esAdministrador() && fila.estado !== 'Realizada') {
+            <button mat-icon-button type="button" matTooltip="Eliminar" (click)="eliminar(fila)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    </table>
+  </div>
+
+  @if (!lista.cargando() && lista.filas().length === 0) {
+    <p class="vacio">
+      <mat-icon>event_busy</mat-icon><br />
+      No hay visitas que coincidan con los filtros aplicados.
+    </p>
+  }
+
+  <mat-paginator
+    [length]="lista.total()"
+    [pageSize]="lista.limite()"
+    [pageIndex]="lista.pagina() - 1"
+    [pageSizeOptions]="[10, 25, 50]"
+    showFirstLastButtons
+    (page)="paginar($event)" />
+</section>

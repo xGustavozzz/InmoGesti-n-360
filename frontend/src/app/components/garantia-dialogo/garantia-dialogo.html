@@ -1,0 +1,102 @@
+<h2 mat-dialog-title class="titulo-industrial">
+  Garantía del contrato {{ datos.garantia.contrato?.codigo }}
+</h2>
+
+@if (guardando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  <div class="resumen">
+    <div>
+      <span>Recibido</span>
+      <strong>{{ datos.garantia.valorRecibido | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+    <div>
+      <span>Descuentos</span>
+      <strong>{{ datos.garantia.totalDescuentos | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+    <div>
+      <span>Devuelto</span>
+      <strong>{{ datos.garantia.totalDevuelto | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+    <div class="destacado">
+      <span>En custodia</span>
+      <strong>{{ saldo | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+  </div>
+
+  @if (saldo <= 0) {
+    <p class="mensaje-error">
+      Esta garantía ya no tiene saldo en custodia: no admite más descuentos ni devoluciones.
+    </p>
+  } @else {
+    <h4 class="titulo-subgrupo">Nuevo movimiento</h4>
+    <form [formGroup]="formulario" class="grilla-2" novalidate>
+      <mat-form-field>
+        <mat-label>Tipo de movimiento</mat-label>
+        <mat-select formControlName="tipo">
+          <mat-option value="Devolución">Devolución al arrendatario</mat-option>
+          <mat-option value="Descuento">Descuento por daños u obligaciones</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Valor</mat-label>
+        <input matInput type="number" step="0.01" min="0.01" [max]="saldo" formControlName="valor" />
+        <span matTextPrefix>$&nbsp;</span>
+        @if (formulario.controls.valor.hasError('max')) {
+          <mat-error>No puede superar el saldo en custodia</mat-error>
+        } @else if (formulario.controls.valor.touched && formulario.controls.valor.invalid) {
+          <mat-error>Indique un valor mayor que cero</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Fecha</mat-label>
+        <input matInput type="date" formControlName="fecha" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Motivo</mat-label>
+        <input matInput formControlName="motivo" placeholder="Reparación de la puerta principal" />
+      </mat-form-field>
+    </form>
+  }
+
+  <h4 class="titulo-subgrupo">Movimientos registrados</h4>
+  @if ((datos.garantia.movimientos?.length ?? 0) === 0) {
+    <p class="vacio"><mat-icon>history</mat-icon><br />Sin movimientos.</p>
+  } @else {
+    <table mat-table [dataSource]="datos.garantia.movimientos ?? []">
+      <ng-container matColumnDef="tipo">
+        <th mat-header-cell *matHeaderCellDef>Movimiento</th>
+        <td mat-cell *matCellDef="let m"><strong>{{ m.tipo }}</strong></td>
+      </ng-container>
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef>Fecha</th>
+        <td mat-cell *matCellDef="let m" class="numerico">{{ m.fecha }}</td>
+      </ng-container>
+      <ng-container matColumnDef="valor">
+        <th mat-header-cell *matHeaderCellDef class="numerico">Valor</th>
+        <td mat-cell *matCellDef="let m" class="numerico">
+          {{ m.valor | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="motivo">
+        <th mat-header-cell *matHeaderCellDef>Motivo</th>
+        <td mat-cell *matCellDef="let m">{{ m.motivo ?? '—' }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    </table>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-formulario">
+  <button mat-stroked-button type="button" (click)="cerrar()">Cerrar</button>
+  @if (saldo > 0) {
+    <button mat-flat-button class="acento" type="button" [disabled]="guardando()" (click)="guardar()">
+      <mat-icon>savings</mat-icon>
+      {{ guardando() ? 'Registrando…' : 'Registrar movimiento' }}
+    </button>
+  }
+</mat-dialog-actions>

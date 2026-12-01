@@ -1,0 +1,69 @@
+<h2 mat-dialog-title class="titulo-industrial">
+  Galería de {{ datos.inmueble.referencia }}
+</h2>
+
+@if (subiendo()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  <div class="zona-carga">
+    <input
+      type="file"
+      id="archivo-imagen"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+      (change)="elegirArchivo($event)" />
+    <label for="archivo-imagen" class="btn-brutal btn-lima">
+      <mat-icon>upload</mat-icon>
+      Subir fotografía
+    </label>
+    <p class="requisitos">
+      Formatos admitidos: JPEG, PNG o WebP. Tamaño máximo: {{ maximoMb }} MB.
+      Hasta 8 imágenes por inmueble; la primera que suba queda como principal.
+    </p>
+  </div>
+
+  @if (imagenes().length === 0) {
+    <p class="vacio">
+      <mat-icon>add_photo_alternate</mat-icon><br />
+      Este inmueble todavía no tiene fotografías.
+    </p>
+  } @else {
+    <ul class="galeria">
+      @for (imagen of imagenes(); track imagen.id) {
+        <li [class.principal]="imagen.esPrincipal">
+          <div class="marco">
+            <img [src]="enlace(imagen.url)" [alt]="imagen.nombreArchivo ?? 'Imagen del inmueble'"
+              (error)="alFallarImagen($event)" />
+            @if (imagen.esPrincipal) {
+              <span class="insignia">Principal</span>
+            }
+          </div>
+          <div class="pie-imagen">
+            <small [title]="imagen.nombreArchivo ?? ''">{{ imagen.nombreArchivo }}</small>
+            <div class="acciones">
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Marcar como principal"
+                [disabled]="imagen.esPrincipal"
+                (click)="marcarPrincipal(imagen.id)">
+                <mat-icon>{{ imagen.esPrincipal ? 'star' : 'star_border' }}</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Eliminar imagen"
+                (click)="eliminar(imagen.id, imagen.nombreArchivo)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-formulario">
+  <button mat-flat-button class="acento" type="button" (click)="cerrar()">Listo</button>
+</mat-dialog-actions>

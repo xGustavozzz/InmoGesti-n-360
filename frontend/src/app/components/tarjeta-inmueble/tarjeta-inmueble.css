@@ -1,28 +1,137 @@
-.tarjeta { display: flex; flex-direction: column; height: 100%; }
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--blanco);
+  border: 3px solid var(--tinta);
+  box-shadow: 6px 6px 0 var(--tinta);
+  transition: transform .1s, box-shadow .1s;
+}
+.tarjeta:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--tinta); }
 
-.foto-wrap { position: relative; border-bottom: 3px solid var(--tinta); }
-.foto-wrap img { display: block; width: 100%; height: 170px; object-fit: cover; }
+/* ------------------------------------------------------------- Imagen */
 
-.sello-disponible, .sello-reservado, .sello-alquilado, .sello-vendido {
+.marco-imagen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--concreto-200);
+  border-bottom: 3px solid var(--tinta);
+}
+
+.marco-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* El respaldo solo asoma cuando la imagen no carga. */
+.respaldo {
   position: absolute;
-  top: 10px; left: 10px;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--concreto-500);
+}
+.marco-imagen.sin-imagen .respaldo,
+.marco-imagen:not(:has(img)) .respaldo { display: flex; }
+.respaldo mat-icon { font-size: 44px; width: 44px; height: 44px; }
+
+.sello {
+  position: absolute;
+  top: 10px;
+  left: 10px;
   background: var(--blanco);
 }
 
-.etiqueta-ref {
+.etiqueta-tipo {
   position: absolute;
-  bottom: 8px; right: 8px;
+  bottom: 0;
+  right: 0;
+  padding: 5px 11px;
   background: var(--tinta);
-  color: var(--papel);
+  color: var(--lima);
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 8px;
-  letter-spacing: .5px;
+  text-transform: uppercase;
+  letter-spacing: .7px;
 }
 
-.cuerpo { padding: 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-.tipo { font-size: 20px; }
-.ubicacion { margin: 0; font-size: 13px; font-weight: 600; color: var(--concreto-700); }
-.datos-breves { margin: 0 0 6px; font-size: 13px; color: var(--concreto-700); }
-.precio { margin: 0 0 12px; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 22px; }
-.cuerpo .btn-brutal { margin-top: auto; align-self: flex-start; }
+/* ------------------------------------------------------------- Cuerpo */
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 16px 16px;
+  flex: 1;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.referencia { font-size: 21px; }
+.modalidad {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--concreto-500);
+}
+
+.ubicacion {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--concreto-700);
+}
+.ubicacion mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+.caracteristicas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.caracteristicas li {
+  padding: 2px 8px;
+  border: 2px solid var(--concreto-300);
+  background: var(--papel);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.precios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 2.5px dashed var(--concreto-300);
+}
+.precio { display: flex; flex-direction: column; gap: 1px; }
+.precio small {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--concreto-500);
+}
+.precio strong {
+  font-family: var(--fuente-titulo);
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1;
+}
+
+button { width: 100%; justify-content: center; margin-top: 4px; }

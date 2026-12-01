@@ -1,99 +1,137 @@
-<h2 class="titulo-pagina">Catálogo</h2>
-<p class="subtitulo-pagina">Consulta combinable de inmuebles disponibles en todas las oficinas.</p>
-
-<section class="panel-brutal panel-filtros">
-  <div class="fila-filtros">
-    <input class="campo-texto" type="text" placeholder="Buscar por referencia, zona, descripción…"
-           [(ngModel)]="filtros.texto" (ngModelChange)="alCambiarFiltro()" />
-
-    <select [(ngModel)]="filtros.ciudad" (ngModelChange)="alCambiarFiltro()">
-      <option value="">Ciudad (todas)</option>
-      @for (c of ciudades(); track c) { <option [value]="c">{{ c }}</option> }
-    </select>
-
-    <select [(ngModel)]="filtros.tipo" (ngModelChange)="alCambiarFiltro()">
-      <option value="">Tipo (todos)</option>
-      @for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }
-    </select>
-
-    <select [(ngModel)]="filtros.modalidad" (ngModelChange)="alCambiarFiltro()">
-      <option value="">Modalidad (todas)</option>
-      @for (m of modalidades; track m) { <option [value]="m">{{ m }}</option> }
-    </select>
-
-    <select [(ngModel)]="filtros.disponibilidad" (ngModelChange)="alCambiarFiltro()">
-      <option value="">Disponibilidad (todas)</option>
-      @for (d of disponibilidades; track d) { <option [value]="d">{{ d }}</option> }
-    </select>
+<div class="encabezado-pagina">
+  <div>
+    <h2 class="titulo-pagina">Catálogo de inmuebles</h2>
+    <p class="subtitulo-pagina">
+      Búsqueda avanzada con filtros combinables. El filtrado, el ordenamiento y la paginación
+      los resuelve el servidor, de modo que la lista funciona igual con 25 o con 25 000 inmuebles.
+    </p>
   </div>
-
-  <div class="fila-filtros">
-    <input type="number" min="0" placeholder="Precio mín." [(ngModel)]="filtros.precioMin" (ngModelChange)="alCambiarFiltro()" />
-    <input type="number" min="0" placeholder="Precio máx." [(ngModel)]="filtros.precioMax" (ngModelChange)="alCambiarFiltro()" />
-    <input type="number" min="0" placeholder="Superficie mín. (m²)" [(ngModel)]="filtros.superficieMin" (ngModelChange)="alCambiarFiltro()" />
-
-    <select [(ngModel)]="orden" (ngModelChange)="alCambiarFiltro()">
-      <option value="">Ordenar por…</option>
-      <option value="precioAsc">Precio: menor a mayor</option>
-      <option value="precioDesc">Precio: mayor a menor</option>
-      <option value="superficieAsc">Superficie: menor a mayor</option>
-      <option value="superficieDesc">Superficie: mayor a menor</option>
-    </select>
-
-    <button class="btn-brutal" type="button" (click)="limpiarFiltros()">✕ Limpiar filtros</button>
-  </div>
-</section>
-
-<div class="barra-resultados">
-  <p class="conteo">{{ resultados().length }} inmueble(s) encontrado(s)</p>
-  <div class="toggle-vista">
-    <button class="btn-brutal btn-chico" [class.btn-lima]="vista === 'tarjetas'" (click)="vista = 'tarjetas'">Tarjetas</button>
-    <button class="btn-brutal btn-chico" [class.btn-lima]="vista === 'tabla'" (click)="vista = 'tabla'">Tabla</button>
+  <div class="control-orden">
+    <mat-form-field>
+      <mat-label>Ordenar por</mat-label>
+      <mat-select [formControl]="orden" (selectionChange)="cambiarOrden()">
+        @for (opcion of ordenes; track opcion.clave) {
+          <mat-option [value]="opcion.clave">{{ opcion.etiqueta }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
   </div>
 </div>
 
-@if (resultados().length === 0) {
-  <div class="panel-brutal sin-resultados">
-    <p>No se encontraron inmuebles con esos criterios. Prueba ajustando los filtros.</p>
-  </div>
-} @else {
-  @if (vista === 'tarjetas') {
-    <div class="grilla-tarjetas">
-      @for (i of paginados(); track i.id) {
-        <app-tarjeta-inmueble [inmueble]="i" />
-      }
-    </div>
-  } @else {
-    <div class="panel-brutal tabla-wrap">
-      <table>
-        <thead><tr><th>Ref.</th><th>Tipo</th><th>Ciudad / zona</th><th>m²</th><th>Modalidad</th><th>Precio</th><th>Disponibilidad</th><th></th></tr></thead>
-        <tbody>
-          @for (i of paginados(); track i.id) {
-            <tr>
-              <td>{{ i.id }}</td>
-              <td>{{ i.tipo }}</td>
-              <td>{{ i.zona }}, {{ i.ciudad }}</td>
-              <td>{{ i.superficieM2 }}</td>
-              <td>{{ i.modalidad }}</td>
-              <td>
-                @if (i.ofreceVenta()) { $ {{ i.precioVenta?.toLocaleString() }} }
-                @if (i.ofreceVenta() && i.ofreceAlquiler()) { · }
-                @if (i.ofreceAlquiler()) { $ {{ i.precioAlquiler?.toLocaleString() }}/mes }
-              </td>
-              <td><span class="sello" [class]="'sello-' + i.disponibilidad.toLowerCase()">{{ i.disponibilidad }}</span></td>
-              <td><a class="btn-brutal btn-chico" [routerLink]="['/catalogo', i.id]">Ver</a></td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+<!-- --------------------------------------------------------- Filtros -->
+<mat-expansion-panel class="panel-filtros" expanded>
+  <mat-expansion-panel-header>
+    <mat-panel-title><mat-icon>filter_alt</mat-icon> Filtros de búsqueda</mat-panel-title>
+    <mat-panel-description>{{ lista.total() }} inmueble(s) coinciden</mat-panel-description>
+  </mat-expansion-panel-header>
 
-  @if (totalPaginas() > 1) {
-    <div class="paginacion">
-      <button class="btn-brutal btn-chico" [disabled]="paginaActual === 1" (click)="irPagina(paginaActual - 1)">← Anterior</button>
-      <span class="pagina-info">Página {{ paginaActual }} de {{ totalPaginas() }}</span>
-      <button class="btn-brutal btn-chico" [disabled]="paginaActual === totalPaginas()" (click)="irPagina(paginaActual + 1)">Siguiente →</button>
+  <form [formGroup]="filtros" (ngSubmit)="aplicar()" class="formulario-filtros">
+    <mat-form-field class="campo-ancho">
+      <mat-label>Búsqueda libre</mat-label>
+      <input matInput formControlName="buscar" placeholder="Referencia, dirección, zona o descripción" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="tipo">
+        <mat-option value="">Todos</mat-option>
+        @for (tipo of tipos; track tipo) { <mat-option [value]="tipo">{{ tipo }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Modalidad</mat-label>
+      <mat-select formControlName="modalidad">
+        <mat-option value="">Todas</mat-option>
+        @for (modalidad of modalidades; track modalidad) { <mat-option [value]="modalidad">{{ modalidad }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Disponibilidad</mat-label>
+      <mat-select formControlName="disponibilidad">
+        <mat-option value="">Cualquiera</mat-option>
+        @for (estado of disponibilidades; track estado) { <mat-option [value]="estado">{{ estado }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Ciudad</mat-label>
+      <input matInput formControlName="ciudad" placeholder="Machala" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Zona</mat-label>
+      <input matInput formControlName="zona" placeholder="Unioro" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Oficina responsable</mat-label>
+      <mat-select formControlName="oficinaId">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (oficina of oficinas(); track oficina.id) {
+          <mat-option [value]="oficina.id">{{ oficina.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Precio desde</mat-label>
+      <input matInput type="number" min="0" formControlName="precioMin" />
+      <span matTextPrefix>$&nbsp;</span>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Precio hasta</mat-label>
+      <input matInput type="number" min="0" formControlName="precioMax" />
+      <span matTextPrefix>$&nbsp;</span>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Superficie mínima</mat-label>
+      <input matInput type="number" min="0" formControlName="superficieMin" />
+      <span matTextSuffix>m²</span>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Habitaciones mínimas</mat-label>
+      <input matInput type="number" min="0" formControlName="habitacionesMin" />
+    </mat-form-field>
+
+    <div class="acciones-filtros">
+      <button mat-flat-button class="acento" type="submit">
+        <mat-icon>search</mat-icon> Buscar
+      </button>
+      <button mat-stroked-button type="button" (click)="limpiar()">
+        <mat-icon>backspace</mat-icon> Limpiar filtros
+      </button>
     </div>
-  }
+  </form>
+</mat-expansion-panel>
+
+@if (lista.cargando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<!-- -------------------------------------------------------- Resultados -->
+@if (!lista.cargando() && lista.filas().length === 0) {
+  <p class="vacio panel-brutal">
+    <mat-icon>search_off</mat-icon><br />
+    Ningún inmueble coincide con los criterios indicados.<br />
+    <small>Pruebe ampliar el rango de precios o limpiar los filtros.</small>
+  </p>
+} @else {
+  <section class="grilla-catalogo">
+    @for (inmueble of lista.filas(); track inmueble.id) {
+      <app-tarjeta-inmueble [inmueble]="inmueble" (verDetalle)="abrir($event)" />
+    }
+  </section>
+
+  <mat-paginator
+    class="panel-brutal paginador"
+    [length]="lista.total()"
+    [pageSize]="lista.limite()"
+    [pageIndex]="lista.pagina() - 1"
+    [pageSizeOptions]="[6, 9, 12, 24]"
+    showFirstLastButtons
+    (page)="paginar($event)" />
 }

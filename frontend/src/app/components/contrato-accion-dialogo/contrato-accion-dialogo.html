@@ -1,0 +1,114 @@
+<h2 mat-dialog-title class="titulo-industrial">
+  {{ esFinalizar ? 'Finalizar contrato' : 'Renovar contrato' }} {{ datos.contrato.codigo }}
+</h2>
+
+@if (guardando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  <div class="resumen">
+    <div><span>Inmueble</span><strong>{{ datos.contrato.inmueble.referencia }}</strong></div>
+    <div>
+      <span>Arrendatario</span>
+      <strong>{{ datos.contrato.arrendatario.nombres }} {{ datos.contrato.arrendatario.apellidos }}</strong>
+    </div>
+    <div><span>Vigencia actual</span><strong>{{ datos.contrato.fechaInicio }} → {{ datos.contrato.fechaFin }}</strong></div>
+    <div>
+      <span>Canon vigente</span>
+      <strong>{{ datos.contrato.canonMensual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+  </div>
+
+  @if (esFinalizar) {
+    <form [formGroup]="formularioFinalizar" class="grilla-2" novalidate>
+      <mat-form-field>
+        <mat-label>Fecha de terminación</mat-label>
+        <input matInput type="date" formControlName="fecha" />
+        <mat-hint>Las cuotas pendientes posteriores se anulan</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Descuento sobre la garantía</mat-label>
+        <input matInput type="number" min="0" [max]="saldoGarantia" formControlName="descuentoGarantia" />
+        <span matTextPrefix>$&nbsp;</span>
+        <mat-hint>Saldo disponible: {{ saldoGarantia | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</mat-hint>
+        @if (formularioFinalizar.controls.descuentoGarantia.hasError('max')) {
+          <mat-error>No puede superar el saldo de la garantía</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="campo-completo">
+        <mat-label>Motivo del descuento</mat-label>
+        <input matInput formControlName="motivoDescuento" placeholder="Reparación de la puerta principal" />
+      </mat-form-field>
+
+      <div class="campo-completo bloque-devolucion">
+        <mat-checkbox formControlName="devolverSaldo">
+          Devolver al arrendatario el saldo restante de la garantía
+        </mat-checkbox>
+        <p class="nota">
+          Si lo desmarca, el saldo queda en custodia y se podrá devolver más adelante desde
+          la pantalla de garantías.
+        </p>
+      </div>
+
+      <mat-form-field class="campo-completo">
+        <mat-label>Observaciones del cierre</mat-label>
+        <textarea matInput rows="2" formControlName="observaciones"
+          placeholder="Entrega del inmueble conforme, sin novedades."></textarea>
+      </mat-form-field>
+    </form>
+  } @else {
+    <form [formGroup]="formularioRenovar" class="grilla-2" novalidate>
+      <div class="aviso campo-completo">
+        <mat-icon>info</mat-icon>
+        <span>
+          Al renovar, el contrato actual se finaliza en su fecha de fin y se crea uno nuevo ya
+          activo, encadenado al anterior. La garantía en custodia se mantiene.
+        </span>
+      </div>
+
+      <mat-form-field>
+        <mat-label>Nuevo inicio</mat-label>
+        <input matInput type="date" formControlName="fechaInicio" />
+        @if (formularioRenovar.controls.fechaInicio.hasError('despues')) {
+          <mat-error>Debe iniciar después del {{ datos.contrato.fechaFin }}</mat-error>
+        } @else if (formularioRenovar.controls.fechaInicio.touched && formularioRenovar.controls.fechaInicio.invalid) {
+          <mat-error>Indique la fecha de inicio</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Nuevo fin</mat-label>
+        <input matInput type="date" formControlName="fechaFin" />
+        @if (formularioRenovar.controls.fechaFin.hasError('posterior')) {
+          <mat-error>Debe ser posterior a la fecha de inicio</mat-error>
+        } @else if (formularioRenovar.controls.fechaFin.touched && formularioRenovar.controls.fechaFin.invalid) {
+          <mat-error>Indique la fecha de fin</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Canon del nuevo período</mat-label>
+        <input matInput type="number" min="1" formControlName="canonMensual" />
+        <span matTextPrefix>$&nbsp;</span>
+        @if (formularioRenovar.controls.canonMensual.touched && formularioRenovar.controls.canonMensual.invalid) {
+          <mat-error>El canon debe ser mayor que cero</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="campo-completo">
+        <mat-label>Observaciones</mat-label>
+        <textarea matInput rows="2" formControlName="observaciones"
+          placeholder="Renovación acordada con incremento del 5%."></textarea>
+      </mat-form-field>
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-formulario">
+  <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button class="acento" type="button" [disabled]="guardando()" (click)="ejecutar()">
+    <mat-icon>{{ esFinalizar ? 'assignment_turned_in' : 'autorenew' }}</mat-icon>
+    {{ guardando() ? 'Procesando…' : (esFinalizar ? 'Finalizar y liquidar' : 'Crear renovación') }}
+  </button>
+</mat-dialog-actions>

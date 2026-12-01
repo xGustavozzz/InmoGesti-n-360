@@ -1,0 +1,115 @@
+.grafico {
+  margin: 0;
+  padding: 18px 20px 20px;
+  background: var(--blanco);
+  border: 3px solid var(--tinta);
+  box-shadow: 6px 6px 0 var(--tinta);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2.5px solid var(--concreto-300);
+}
+figcaption strong { font-size: 16px; }
+figcaption small { font-size: 11.5px; font-weight: 600; color: var(--concreto-500); }
+
+.cuerpo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.anillo {
+  width: 148px;
+  height: 148px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.pista {
+  fill: none;
+  stroke: var(--concreto-200);
+  stroke-width: 20;
+}
+
+.sector {
+  fill: none;
+  stroke-width: 20;
+  transition: stroke-dasharray .4s ease;
+}
+
+.cifra, .rotulo {
+  transform: rotate(90deg);
+  transform-origin: 70px 70px;
+  text-anchor: middle;
+  font-family: var(--fuente-titulo);
+  fill: var(--tinta);
+}
+.cifra { font-size: 26px; font-weight: 900; }
+.rotulo {
+  font-family: var(--fuente-texto);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  fill: var(--concreto-500);
+}
+
+.leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 170px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.leyenda li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.punto {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--tinta);
+}
+
+.nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cuenta { font-weight: 700; font-variant-numeric: tabular-nums; }
+.porcentaje {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--concreto-500);
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  text-align: right;
+}
+
+.sin-datos {
+  margin: 0;
+  padding: 18px 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--concreto-500);
+}

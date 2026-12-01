@@ -1,0 +1,233 @@
+<h2 mat-dialog-title class="titulo-industrial">
+  {{ editando ? 'Editar inmueble' : 'Registrar inmueble' }}
+</h2>
+
+@if (guardando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  <form [formGroup]="formulario" class="grilla-2" novalidate>
+    <h4 class="titulo-subgrupo">Identificación y ubicación</h4>
+
+    <mat-form-field>
+      <mat-label>Referencia</mat-label>
+      <input matInput formControlName="referencia" placeholder="INM-026" />
+      @if (formulario.controls.referencia.touched && formulario.controls.referencia.invalid) {
+        <mat-error>Indique una referencia de 3 a 20 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="tipo">
+        @for (tipo of tipos; track tipo) { <mat-option [value]="tipo">{{ tipo }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Superficie</mat-label>
+      <input matInput type="number" min="1" formControlName="superficieM2" />
+      <span matTextSuffix>m²</span>
+      @if (formulario.controls.superficieM2.touched && formulario.controls.superficieM2.invalid) {
+        <mat-error>La superficie debe ser mayor que cero</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Zona</mat-label>
+      <input matInput formControlName="zona" placeholder="Unioro" />
+      @if (formulario.controls.zona.touched && formulario.controls.zona.invalid) {
+        <mat-error>La zona es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Dirección</mat-label>
+      <input matInput formControlName="direccion" placeholder="Cdla. Unioro, calle 2da" />
+      @if (formulario.controls.direccion.touched && formulario.controls.direccion.invalid) {
+        <mat-error>La dirección es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Cantón</mat-label>
+      <input matInput formControlName="canton" placeholder="Machala" />
+      @if (formulario.controls.canton.touched && formulario.controls.canton.invalid) {
+        <mat-error>El cantón es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Ciudad o provincia</mat-label>
+      <input matInput formControlName="ciudad" placeholder="Machala" />
+      @if (formulario.controls.ciudad.touched && formulario.controls.ciudad.invalid) {
+        <mat-error>La ciudad es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput rows="2" formControlName="descripcion"
+        placeholder="Casa de un piso con jardín frontal y garaje cubierto."></textarea>
+    </mat-form-field>
+
+    <h4 class="titulo-subgrupo">Modalidad y precios</h4>
+
+    <mat-form-field>
+      <mat-label>Modalidad</mat-label>
+      <mat-select formControlName="modalidad">
+        @for (modalidad of modalidades; track modalidad) { <mat-option [value]="modalidad">{{ modalidad }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Disponibilidad</mat-label>
+      <mat-select formControlName="disponibilidad">
+        @for (estado of disponibilidades; track estado) { <mat-option [value]="estado">{{ estado }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    @if (pideVenta()) {
+      <mat-form-field>
+        <mat-label>Precio de venta</mat-label>
+        <input matInput type="number" min="1" formControlName="precioVenta" />
+        <span matTextPrefix>$&nbsp;</span>
+        @if (formulario.controls.precioVenta.touched && formulario.controls.precioVenta.invalid) {
+          <mat-error>Obligatorio para la modalidad elegida</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (pideAlquiler()) {
+      <mat-form-field>
+        <mat-label>Canon mensual</mat-label>
+        <input matInput type="number" min="1" formControlName="precioAlquiler" />
+        <span matTextPrefix>$&nbsp;</span>
+        @if (formulario.controls.precioAlquiler.touched && formulario.controls.precioAlquiler.invalid) {
+          <mat-error>Obligatorio para la modalidad elegida</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <h4 class="titulo-subgrupo">
+      Características
+      <small>{{ tipoElegido() }}</small>
+    </h4>
+
+    @if (pideVivienda()) {
+      <mat-form-field>
+        <mat-label>Habitaciones</mat-label>
+        <input matInput type="number" min="0" formControlName="habitaciones" />
+        @if (formulario.controls.habitaciones.touched && formulario.controls.habitaciones.invalid) {
+          <mat-error>Indique el número de habitaciones</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Baños</mat-label>
+        <input matInput type="number" min="0" formControlName="banos" />
+        @if (formulario.controls.banos.touched && formulario.controls.banos.invalid) {
+          <mat-error>Indique el número de baños</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (pideVilla()) {
+      <mat-form-field>
+        <mat-label>Cocinas</mat-label>
+        <input matInput type="number" min="1" formControlName="cocinas" />
+        @if (formulario.controls.cocinas.touched && formulario.controls.cocinas.invalid) {
+          <mat-error>Las villas requieren al menos una cocina</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Parcela</mat-label>
+        <input matInput type="number" min="1" formControlName="parcelaM2" />
+        <span matTextSuffix>m²</span>
+        @if (formulario.controls.parcelaM2.touched && formulario.controls.parcelaM2.invalid) {
+          <mat-error>Indique la superficie de la parcela</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Urbanización</mat-label>
+        <input matInput formControlName="urbanizacion" placeholder="Los Almendros" />
+        @if (formulario.controls.urbanizacion.touched && formulario.controls.urbanizacion.invalid) {
+          <mat-error>Las villas requieren urbanización</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Equipamiento</mat-label>
+        <input matInput formControlName="equipamiento" placeholder="Piscina, Garaje doble, Jardín" />
+        <mat-hint>Separe cada elemento con una coma</mat-hint>
+      </mat-form-field>
+    }
+
+    @if (pideLocal()) {
+      <mat-form-field>
+        <mat-label>Número de accesos</mat-label>
+        <input matInput type="number" min="1" formControlName="numeroAccesos" />
+        @if (formulario.controls.numeroAccesos.touched && formulario.controls.numeroAccesos.invalid) {
+          <mat-error>Los locales requieren al menos un acceso</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Acondicionamiento</mat-label>
+        <mat-select formControlName="acondicionamiento">
+          @for (opcion of acondicionamientos; track opcion) { <mat-option [value]="opcion">{{ opcion }}</mat-option> }
+        </mat-select>
+        @if (formulario.controls.acondicionamiento.touched && formulario.controls.acondicionamiento.invalid) {
+          <mat-error>Indique la condición del local</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <h4 class="titulo-subgrupo">Propietario y oficinas</h4>
+
+    <mat-form-field>
+      <mat-label>Propietario</mat-label>
+      <mat-select formControlName="propietarioId">
+        @for (propietario of propietarios(); track propietario.id) {
+          <mat-option [value]="propietario.id">
+            {{ propietario.apellidos }} {{ propietario.nombres }} — {{ propietario.identificacion }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (formulario.controls.propietarioId.touched && formulario.controls.propietarioId.invalid) {
+        <mat-error>Seleccione el propietario</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Oficina responsable</mat-label>
+      <mat-select formControlName="oficinaResponsableId">
+        @for (oficina of oficinas(); track oficina.id) {
+          <mat-option [value]="oficina.id">{{ oficina.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (formulario.controls.oficinaResponsableId.touched && formulario.controls.oficinaResponsableId.invalid) {
+        <mat-error>Seleccione la oficina responsable</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Oficina que custodia las llaves</mat-label>
+      <mat-select formControlName="oficinaLlavesId">
+        <mat-option [value]="null">La misma oficina responsable</mat-option>
+        @for (oficina of oficinas(); track oficina.id) {
+          <mat-option [value]="oficina.id">{{ oficina.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-formulario">
+  <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button class="acento" type="button" [disabled]="guardando()" (click)="guardar()">
+    <mat-icon>save</mat-icon>
+    {{ guardando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+</mat-dialog-actions>

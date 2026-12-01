@@ -1,0 +1,77 @@
+<h2 mat-dialog-title class="titulo-industrial">Registrar abono</h2>
+
+@if (guardando()) { <mat-progress-bar mode="indeterminate" /> }
+
+<mat-dialog-content>
+  <div class="resumen">
+    <div><span>Cuota</span><strong>{{ datos.pago.codigo }}</strong></div>
+    <div><span>Período</span><strong>{{ datos.pago.periodo }}</strong></div>
+    <div><span>Vence</span><strong>{{ datos.pago.fechaVencimiento }}</strong></div>
+    <div>
+      <span>Valor mensual</span>
+      <strong>{{ datos.pago.valorMensual | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+    <div>
+      <span>Ya abonado</span>
+      <strong>{{ datos.pago.abono | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+    <div class="destacado">
+      <span>Saldo pendiente</span>
+      <strong>{{ saldo | currency: 'USD' : 'symbol-narrow' : '1.2-2' }}</strong>
+    </div>
+  </div>
+
+  @if (datos.pago.contrato) {
+    <p class="contexto">
+      Contrato {{ datos.pago.contrato.codigo }} · {{ datos.pago.contrato.inmueble.referencia }} ·
+      {{ datos.pago.contrato.arrendatario.nombres }} {{ datos.pago.contrato.arrendatario.apellidos }}
+    </p>
+  }
+
+  <form [formGroup]="formulario" class="grilla-2" novalidate>
+    <mat-form-field>
+      <mat-label>Valor del abono</mat-label>
+      <input matInput type="number" step="0.01" min="0.01" [max]="saldo" formControlName="valor" />
+      <span matTextPrefix>$&nbsp;</span>
+      <button mat-icon-button matSuffix type="button" matTooltip="Cobrar el saldo completo" (click)="cobrarTodo()">
+        <mat-icon>done_all</mat-icon>
+      </button>
+      @if (formulario.controls.valor.hasError('max')) {
+        <mat-error>El abono no puede superar el saldo de la cuota</mat-error>
+      } @else if (formulario.controls.valor.touched && formulario.controls.valor.invalid) {
+        <mat-error>Indique un valor mayor que cero</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Método de pago</mat-label>
+      <mat-select formControlName="metodo">
+        @for (metodo of metodos; track metodo) { <mat-option [value]="metodo">{{ metodo }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Fecha del abono</mat-label>
+      <input matInput type="date" formControlName="fechaPago" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Comprobante</mat-label>
+      <input matInput formControlName="comprobante" placeholder="TRF-99120" />
+    </mat-form-field>
+
+    <mat-form-field class="campo-completo">
+      <mat-label>Observaciones</mat-label>
+      <textarea matInput rows="2" formControlName="observaciones"
+        placeholder="Abono parcial; el saldo se compromete para la próxima semana."></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones-formulario">
+  <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button class="acento" type="button" [disabled]="guardando()" (click)="guardar()">
+    <mat-icon>payments</mat-icon>
+    {{ guardando() ? 'Registrando…' : 'Registrar abono' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,29 @@
+mat-dialog-content {
+  max-height: 64vh;
+  padding-top: 6px !important;
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 11px 16px;
+  padding: 13px 15px;
+  background: var(--papel);
+  border: 2.5px solid var(--concreto-300);
+}
+.resumen div { display: flex; flex-direction: column; gap: 2px; }
+.resumen span {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--concreto-500);
+}
+.resumen strong { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.resumen .destacado strong { font-size: 16px; color: var(--verde-sello); }
+
+.mensaje-error { margin: 16px 0 0; }
+
+table { width: 100%; }
+
+mat-dialog-actions { padding: 14px 24px 18px !important; }
