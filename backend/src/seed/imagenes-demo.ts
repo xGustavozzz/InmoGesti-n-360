@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIRECTORIO_SUBIDAS } from '../inmuebles/imagenes.config.js';
 import { TipoInmueble } from '../comun/tipos.js';
@@ -60,7 +61,17 @@ export async function generarImagenes(
 
   const generadas: ImagenGenerada[] = [];
   for (let indice = 0; indice < cantidad; indice += 1) {
-    const nombreArchivo = `${referencia.toLowerCase()}-${indice + 1}.svg`;
+    const base = `${referencia.toLowerCase()}-${indice + 1}`;
+
+    // Si ya hay una fotografía real descargada para este inmueble se reutiliza;
+    // el marcador SVG es solo el respaldo para cuando no la hay.
+    const foto = `${base}.jpg`;
+    if (existsSync(join(DIRECTORIO_SUBIDAS, foto))) {
+      generadas.push({ nombreArchivo: foto, esPrincipal: indice === 0, orden: indice });
+      continue;
+    }
+
+    const nombreArchivo = `${base}.svg`;
     await writeFile(
       join(DIRECTORIO_SUBIDAS, nombreArchivo),
       construirSvg(referencia, tipo, ciudad, indice),
